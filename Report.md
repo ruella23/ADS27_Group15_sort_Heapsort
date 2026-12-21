@@ -178,8 +178,7 @@ F5. Loop bounds (D)
 
 Paper: the first loop is n÷2 step −1 until 2, so it stops before the root; the second loop is n step −1 until 2. The root is sifted for the first time by siftup(1, i) at i = n, the first call of the second loop, just before the first exchange.
 Why it matters: a modern build-heap repairs the root inside the build, so reading the paper as "build, then sort" misses this interleaving.
-Our treatment: Algorithm 1 repairs the root inside BUILD-MAX-HEAP. A literal run of the transcription above on 4,000 random inputs gives the same output and the same number of comparisons as Algorithm 1.
-
+Our treatment: Algorithm 1 repairs the root inside BUILD-MAX-HEAP. The comparison counts and final outputs coincide, but the exact order of comparisons differs by the placement of the root sift relative to the first extraction.
 F6. Hole-based movement versus swaps (D)
 
 Paper: copy saves M[i]; larger children move up one at a time; copy is written once at the end.
@@ -190,7 +189,7 @@ F7. Strict comparisons (A)
 
 Paper: M[j+1] > M[j] and M[j] > copy.
 Why it matters: on ties the left child is chosen, and a child equal to copy stops the descent. Equal keys can still be reordered, so the sort is not stable.
-Our treatment: the C++ uses the same rule, > for the child and a stop when A[i] >= A[c]. Since our sift-down compares the same values in the same order as the paper's siftup (see F6), the behaviour on ties is identical.
+Our treatment: the C++ uses the same rule, > for the child and a stop when A[i] >= A[c]. Since our sift-down compares the same values in the same order as the paper's siftup (see F6),the hole-based and swap-based versions implement the same general sift-down strategy, but they are not operation-equivalent. They may produce different heap arrangements and comparison counts, including when equal keys occur .
 
 F8. go to loop (D)
 
@@ -401,9 +400,9 @@ Key range. The range of int depends on the platform, but the algorithm only comp
 ### Current hardware
 
 What the papers count.Both papers count only comparisons and exchanges.They say nothing about memory hierarchy or instruction pipelines.
-Constant factors already mattered in 1965. The first certification of TREESORT 3 (P. S. Abrams, 1965, on a Burroughs B5500) reports that sorts ran "significantly faster" when the body of exchange was inserted in place instead of called as a procedure. At -O2, our compiler performs this inlining automatically.
+Constant factors already mattered in 1965. The first certification of TREESORT 3 (P. S. Abrams, 1965, on a Burroughs B5500) reports that sorts ran "significantly faster" when the body of exchange was inserted in place instead of called as a procedure. At -O2, GCC normally inlines such small functions, but the generated code depends on the compiler and target; we did not inspect it.
 Branch prediction. Both the child-selection branch and the stop test depend on the data. On random input they are hard to predict; on sorted or all-equal input they are easy. The same number of comparisons can therefore take different times on different inputs (measured in the experimental evaluation).
-Swap vs hole on modern CPUs. A swap costs three element moves per level where the hole costs one, but at -O2 the compiler keeps the moving value in a register, so in actual memory writes the difference is closer to 2-to-1, and it may matter even less for time than the counters suggest. We do not measure this directly, since that would need a separate hole-based variant.
+Swap vs hole on modern CPUs. A swap costs three element moves per level where the hole costs one, but at -O2 the compiler may keep the moving value in a register, in which case the difference in actual memory writes is closer to 2-to-1. We do not measure this directly, since that would need a separate hole-based variant.
 
 ##  Model, notation, and heap-shape facts
 
@@ -920,7 +919,7 @@ The heap is an implicit tree in the array: node $i$ has children $2i+1$ and
 $2i+2$. Two consequences:
 
  - The two children are adjacent and usually share a cache line, so choosing
-  the larger child costs one memory access, not two.
+  the larger child usually costs one cache-line fetch, although both values are still loaded and compared.
  - Parent and child are far apart once $i$ is large, because the index
   roughly doubles at every level. A 64-byte cache line holds 16 `int`s, so
   only the top 4 levels (nodes 0–14) share one or two lines. The top levels
@@ -934,11 +933,11 @@ L1, L2 and L3 sizes, even though comparisons per $n \lg n$ stays flat. This is
 the main reason why heapsort is usually slower in practice than
 quicksort-based sorts with the same $O(n\log n)$, whose accesses are mostly
 sequential. Floyd's build does most of its work near the leaves, on nearby
-indices, so it has better locality than the sort-down phase; Williams'
-sift-up climbs towards the root, whose levels are almost always in cache.
+indices, so we expect it to have better locality than the sort-down phase; Williams' / sift-up climbs towards the root, whose levels are usually in cache.
+These are predictions, not measured cache behaviour.
 *Measured by:* nanoseconds per comparison (`elapsed_us × 1000 / comparisons`)
 for $n$ from $2^{10}$ to $2^{24}$, compared with `std::sort` (GCC's
-introsort) on the same inputs.
+introsort) on the same inputs.This is elapsed time divided by the number of comparisons, not the isolated cost of one comparison: it also includes swaps, memory accesses, loop overhead and the counters.
 
 Measured: on random input the time per comparison stays at about 2.3 ns from n = 2^11 up to about n = 2^18, while the array (4n bytes) still fits in the per-core L2 cache (1.25 MiB, about 2^18.3 ints). After that it rises: 2.6 ns at n = 2^20, 3.0 ns at the L3 size (12 MiB, about 2^21.6 ints) and 4.3 ns at n = 2^24, although the number of comparisons per n lg n hardly changes. No step is visible at the L1 size (48 KiB, about 2^13.6 ints). On the structured inputs the time per comparison does not rise at all; our reading is that their access pattern is regular enough for the hardware to hide the memory latency.
 
@@ -952,7 +951,7 @@ all-equal input the branches are predictable.
 *Prediction:* the same number of comparisons takes longer on random input
 than on structured input.
 
-Measured: at n = 2^16, where the array still fits in the L2 cache, random input costs 2.32 ns per comparison against 1.41 ns for descending input (1.6 times more), although both make about the same number of comparisons. Since the cache is not the limit at this size, we attribute the difference to branch mispredictions.
+Measured: at n = 2^16, where the array still fits in the L2 cache, random input costs 2.32 ns per comparison against 1.41 ns for descending input (1.6 times more), although both make about the same number of comparisons. Since the cache is not the limit at this size,the difference is consistent with branch mispredictions; confirming this would need hardware performance counters (for example perf), which we did not use.
 
 ### Recursion
 
