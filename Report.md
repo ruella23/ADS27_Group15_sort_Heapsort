@@ -178,7 +178,8 @@ F5. Loop bounds (D)
 
 Paper: the first loop is n÷2 step −1 until 2, so it stops before the root; the second loop is n step −1 until 2. The root is sifted for the first time by siftup(1, i) at i = n, the first call of the second loop, just before the first exchange.
 Why it matters: a modern build-heap repairs the root inside the build, so reading the paper as "build, then sort" misses this interleaving.
-Our treatment: Algorithm 1 repairs the root inside BUILD-MAX-HEAP. The comparison counts and final outputs coincide, but the exact order of comparisons differs by the placement of the root sift relative to the first extraction.
+Our treatment: Algorithm 1 repairs the root inside BUILD-MAX-HEAP. Both perform the same comparisons in the same order and give the same output: the root sift appears in a different place in the code but runs at the same moment, just before the first exchange.
+
 F6. Hole-based movement versus swaps (D)
 
 Paper: copy saves M[i]; larger children move up one at a time; copy is written once at the end.
@@ -187,9 +188,7 @@ Our treatment: the C++ uses one swap per level (see Implementation). A literal r
 
 F7. Strict comparisons (A)
 
-Paper: M[j+1] > M[j] and M[j] > copy.
-Why it matters: on ties the left child is chosen, and a child equal to copy stops the descent. Equal keys can still be reordered, so the sort is not stable.
-Our treatment: the C++ uses the same rule, > for the child and a stop when A[i] >= A[c]. Since our sift-down compares the same values in the same order as the paper's siftup (see F6),the hole-based and swap-based versions implement the same general sift-down strategy, but they are not operation-equivalent. They may produce different heap arrangements and comparison counts, including when equal keys occur .the behaviour on ties is identical.
+Our treatment: the C++ uses the same rule, > for the child and a stop when A[i] >= A[c]. Since our sift-down compares the same values in the same order as the paper's siftup (see F6), the behaviour on ties is identical.
 
 F8. go to loop (D)
 
