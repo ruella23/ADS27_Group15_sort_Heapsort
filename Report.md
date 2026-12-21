@@ -189,7 +189,7 @@ F7. Strict comparisons (A)
 
 Paper: M[j+1] > M[j] and M[j] > copy.
 Why it matters: on ties the left child is chosen, and a child equal to copy stops the descent. Equal keys can still be reordered, so the sort is not stable.
-Our treatment: the C++ uses the same rule, > for the child and a stop when A[i] >= A[c]. Since our sift-down compares the same values in the same order as the paper's siftup (see F6),the hole-based and swap-based versions implement the same general sift-down strategy, but they are not operation-equivalent. They may produce different heap arrangements and comparison counts, including when equal keys occur .
+Our treatment: the C++ uses the same rule, > for the child and a stop when A[i] >= A[c]. Since our sift-down compares the same values in the same order as the paper's siftup (see F6),the hole-based and swap-based versions implement the same general sift-down strategy, but they are not operation-equivalent. They may produce different heap arrangements and comparison counts, including when equal keys occur .the behaviour on ties is identical.
 
 F8. go to loop (D)
 
@@ -990,7 +990,7 @@ Each experiment tests one prediction from the theoretical and practical analysis
 |---|---|---|
 | Q1 | Floyd's build is Θ(n) on every input; Williams' build is Θ(n log n) in the worst case (ascending input). | build comparisons / n vs n, ascending input, both variants |
 | Q2 | Williams' build is Θ(n) on average, with a larger constant than Floyd's (≈ 2.28n vs ≈ 1.88n). | build comparisons / n vs n, random input |
-| Q3 | The sort-down phase makes ≈ 2n lg n comparisons whatever the build; even an input that is already a heap (descending) gives no Θ(n) best case for distinct keys. | sort-down comparisons / (n lg n), random vs descending vs ascending |
+| Q3 | The sort-down phase makes at most 2F(n−1) ≤ 2n lg n comparisons after either build; the exact count depends on the heap the build produces (for distinct keys about 1.5–1.8 n lg n at our sizes, ≈ 2n lg n − 5n on random input); even an input that is already a heap (descending) gives no Θ(n) best case for distinct keys. | sort-down comparisons / (n lg n), random vs descending vs ascending |
 | Q4 | With all keys equal, heapsort is Θ(n): exactly 3n − 6 comparisons in total. | all-equal input |
 | Q5 | The running time deviates from the counts because of the cache (time per comparison rises once the array exceeds a cache level) and branch prediction (random input is slower per comparison than structured input). | time per comparison vs n, all inputs, with cache-size markers |
 
