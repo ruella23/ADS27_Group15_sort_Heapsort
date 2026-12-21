@@ -165,6 +165,7 @@ F4. Parameter passing (A)
 Paper: value n for TREESORT3; value i, n for siftup.
 Why it matters: i := j inside siftup changes only a local copy, so the caller's loop variable is unaffected. siftup's n hides the outer n, which lets the second loop call siftup(1, i) with a smaller size.
 Our treatment: C++ passes the index and the size by value.
+
 F5. Loop bounds (D)
 
 Paper: n÷2 step −1 until 2, then n step −1 until 2. The first loop stops at 2; the root is repaired by siftup(1, i) at i = n, just before the first exchange.
