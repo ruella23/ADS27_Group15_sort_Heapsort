@@ -28,7 +28,7 @@ John William Joseph (Bill) Williams worked for Elliott Brothers (London) Ltd. at
 ### 6. Floyd's revision and the first correctness debate
 
 Within six months, Floyd's TREESORT 3 kept Williams' array layout but replaced repeated insertion by sifting every internal node from the bottom up, and sorted entirely in place. Floyd calls it "shorter and probably faster, requiring fewer comparisons and only one division". This bottom-up build is the one textbooks still teach (CLRS, §6.3). In 1970 London proved TREESORT 3 correct. Redish (1971) objected that this proved the algorithm, not the code, because a test A ≥ B compiled as A − B ≥ 0 can fail through overflow. This is an early example of the gap between an algorithm and its implementation that this project also studies.
-In December 1964, Robert W. Floyd published "Algorithm 245: Treesort", which refined Williams' heapsort. Most important is Floyd's bottom-up approach to the construction of the heap: rather than inserting elements individually, as in Williams's original method, Floyd's method starts with the elements already arranged in an array and progressively restores the heap property, working upwards from the internal nodes. This construction takes linear time, $O(n)$, rather than the $(O(n\log n))$ required by successive insertions. Floyd also presented an in-place sorting procedure, eliminating the need for additional storage proportional to the input size. The heapsort used today is still based on Floyd's improvements.
+In December 1964, Robert W. Floyd published "Algorithm 245: Treesort", which refined Williams' heapsort. Most important is Floyd's bottom-up approach to the construction of the heap: rather than inserting elements individually, as in Williams's original method, Floyd's method starts with the elements already arranged in an array and progressively restores the heap property, working upwards from the internal nodes. This construction takes linear time, $`O(n)`$, rather than the $`(O(n\log n))`$ required by successive insertions. Floyd also presented an in-place sorting procedure, eliminating the need for additional storage proportional to the input size. The heapsort used today is still based on Floyd's improvements.
 
 ## Legacy
 
@@ -251,8 +251,8 @@ Our treatment: imposed by the project interface.
 F10. Indexing (D)
 
 Paper: M[1:n]; children 2×i and 2×i+1; "M[j÷2] the father of M[j] for 1 < j ≤ n".
-Why it matters: SortBuffer is  0-indexed, with children $2i+1$ and $2i+2$ and parent $\lfloor (i-1)/2 \rfloor$.
-Our treatment: We map $i_0 = i_1 - 1$. The build loop runs from $\lfloor n/2 \rfloor - 1$ down to $0$.
+Why it matters: SortBuffer is  0-indexed, with children $`2i+1`$ and $`2i+2`$ and parent $`\lfloor (i-1)/2 \rfloor`$.
+Our treatment: We map $`i_0 = i_1 - 1`$. The build loop runs from $`\lfloor n/2 \rfloor - 1`$ down to $`0`$.
 
 F11. Small n (A)
 
@@ -278,7 +278,7 @@ F14. Stated worst case (A)
 
 Paper: for n = 2^p − 1, "no more than 2 × (2^p − 2) × (p − 1)", "approximately 2 × n × (log₂ n − 1)" comparisons, "and half as many exchanges". No proof is given.
 Why it matters: this is the claim our analysis can test.
- Our treatment. Our two proved bounds, at most $2(n-\nu(n))$ comparisons for the build and at most $2F(n-1)$ for the sort-down (see the theoretical analysis), add up to exactly the paper's number, since for $n = 2^p - 1$ we have $2(n-\nu(n)) + 2F(n-1) = 2(2^p-2)(p-1)$ (checked algebraically and for $p \le 10$). "Exchanges" cannot mean calls of exchange, because there are always exactly $n - 1$ of them. "Half as many" fits only the moves `M[i] := M[j]` inside siftup, whose worst case is exactly $(2^p-2)(p-1)$, reached for $n = 3$ and $n = 7$ (exhaustive search). The comparison bound is not tight, since the exhaustive worst case is 3 for $n = 3$ (bound 4) and 22 for $n = 7$ (bound 24).
+ Our treatment. Our two proved bounds, at most $`2(n-\nu(n))`$ comparisons for the build and at most $`2F(n-1)`$ for the sort-down (see the theoretical analysis), add up to exactly the paper's number, since for $`n = 2^p - 1`$ we have $`2(n-\nu(n)) + 2F(n-1) = 2(2^p-2)(p-1)`$ (checked algebraically and for $`p \le 10`$). "Exchanges" cannot mean calls of exchange, because there are always exactly $`n - 1`$ of them. "Half as many" fits only the moves `M[i] := M[j]` inside siftup, whose worst case is exactly $`(2^p-2)(p-1)`$, reached for $`n = 3`$ and $`n = 7`$ (exhaustive search). The comparison bound is not tight, since the exhaustive worst case is 3 for $`n = 3`$ (bound 4) and 22 for $`n = 7`$ (bound 24).
 
 F15. Invariants in comments (A)
 
@@ -336,7 +336,7 @@ W7. SETHEAP loop (D)
 
 Paper: `j := 1; L: INHEAP(A, j, A[j+1]); if j < n then go to L`, a loop with the test after the body. INHEAP increments j through call by name.
 Why it matters: the loop has no visible counter, and its body always runs at least once.
-Our treatment: The C++ uses a `for` loop with the test first, for $i = 1, \dots, n-1$, calling `sift_up(A, i)`.
+Our treatment: The C++ uses a `for` loop with the test first, for $`i = 1, \dots, n-1`$, calling `sift_up(A, i)`.
 
 W8. Strict comparison (A)
 
@@ -391,7 +391,7 @@ W16. Cost of the build (A)
 Paper: INHEAP: "The cycle labeled scan may be repeated log2 n times, but on average is repeated twice only". No proof.
 Why it matters: the worst case gives an insertion build of Θ(n log n), against Θ(n) for Floyd; this is the main difference our experiments measure.
 Our treatment:
-- Worst case: insertion at (1-based) position `i` costs at most `⌊log₂ i⌋` comparisons, so the build costs at most $F(n) = \sum_{k=1}^{n} \lfloor \lg k \rfloor = (n+1)\lfloor \lg n \rfloor - 2^{\lfloor \lg n \rfloor + 1} + 2$, reached exactly by ascending input (e.g. 7,987 comparisons and 7,987 swaps for `n = 1000`, also from our counters). This agrees with Williams' "log2 n times".
+- Worst case: insertion at (1-based) position `i` costs at most `⌊log₂ i⌋` comparisons, so the build costs at most $`F(n) = \sum_{k=1}^{n} \lfloor \lg k \rfloor = (n+1)\lfloor \lg n \rfloor - 2^{\lfloor \lg n \rfloor + 1} + 2`$, reached exactly by ascending input (e.g. 7,987 comparisons and 7,987 swaps for `n = 1000`, also from our counters). This agrees with Williams' "log2 n times".
 - Average: a literal run of SETHEAP on random permutations gives about 2.28 comparisons per insertion (n = 10^5), close to Williams' "twice". A proof that the average is bounded by a constant came later (Bollobás and Simon 1985; Hayward and McDiarmid 1991).
 
 W17. Invariant (A)
@@ -437,10 +437,9 @@ The heap is implicit: the tree lives in the array, with no node structures or po
 ### Portability
 
 Standard C++20 only, no platform-specific code.
-Built with GCC 14.3.0 (MinGW-W64, Windows) and GCC 13.3.0 (Ubuntu 24.04 under WSL2) using `-std=c++20 -O2 -Wall -Wextra -Werror`, with zero warnings.Memory safety is checked with AddressSanitizer on Linux (see Testing), since `-fsanitize=address` is not supported by MinGW on Windows.
-overflow. $2i+2$ could overflow only for sizes near `SIZE_MAX / 2`, which no real buffer reaches.
-Key range. The range of int depends on the platform, but the algorithm only compares keys, so any int value is safe.
-
+Built with GCC 14.3.0 (MinGW-W64, Windows), GCC 16.2.1 (Fedora 45), and GCC 13.3.0 (Ubuntu 24.04 under WSL2)  using -std=c++20 -O2 -Wall -Wextra -Werror, with zero warnings. Memory safety is checked with AddressSanitizer on Linux (see Testing), since -fsanitize=address is not supported by MinGW on Windows.
+Overflow: $2i+2$ could overflow only for sizes near SIZE_MAX / 2, which no real buffer reaches.
+Key range: The range of int depends on the platform, but the algorithm only compares keys, so any int value is safe.
 
 ### Current hardware
 
@@ -454,83 +453,83 @@ Swap vs hole on modern CPUs. A swap costs three element moves per level where th
 ### Cost model and assumptions
 
 
-Input: an array $A[0..n-1]$ of ints, with $n \ge 0$.
+Input: an array $`A[0..n-1]`$ of ints, with $`n \ge 0`$.
 
-Comparison model: the algorithm accesses keys only through comparisons ($<$, $>$, $\ge$) and moves them only through swaps. Each comparison and each swap costs $O(1)$. This holds for int keys; for keys with expensive comparisons, such as strings, the comparison count is what matters. Floyd's original procedure moves elements through a hole instead of swaps, so this swap model describes our implementation.
+Comparison model: the algorithm accesses keys only through comparisons ($`<`$, $`>`$, $`\ge`$) and moves them only through swaps. Each comparison and each swap costs $`O(1)`$. This holds for int keys; for keys with expensive comparisons, such as strings, the comparison count is what matters. Floyd's original procedure moves elements through a hole instead of swaps, so this swap model describes our implementation.
 
-Word-RAM: index arithmetic ($2i+1$, $(i-1)/2$) and array access cost $O(1)$. This assumption ignores the memory hierarchy, which the practical analysis discusses.
+Word-RAM: index arithmetic ($`2i+1`$, $`(i-1)/2`$) and array access cost $`O(1)`$. This assumption ignores the memory hierarchy, which the practical analysis discusses.
 
-We count two quantities separately for each phase, $C(n)$ key comparisons and $S(n)$ swaps (one swap = 3 element moves). Running time is $\Theta(C(n) + S(n) + n)$, because every loop iteration does at least one comparison or one swap, plus $O(n)$ loop overhead.
+We count two quantities separately for each phase, $`C(n)`$ key comparisons and $`S(n)`$ swaps (one swap = 3 element moves). Running time is $`\Theta(C(n) + S(n) + n)`$, because every loop iteration does at least one comparison or one swap, plus $`O(n)`$ loop overhead.
 
-$\lg = \log_2$, and $\nu(n)$ is the number of 1-bits in the binary representation of $n$, with $\nu(0) = 0$.
+$`\lg = \log_2`$, and $`\nu(n)`$ is the number of 1-bits in the binary representation of $`n`$, with $`\nu(0) = 0`$.
 
-$F(m) = \sum_{k=1}^{m} \lfloor \lg k \rfloor$, with $F(0) = 0$. This sum appears everywhere below.
+$`F(m) = \sum_{k=1}^{m} \lfloor \lg k \rfloor`$, with $`F(0) = 0`$. This sum appears everywhere below.
 
 
 ### Heap shape (0-indexed)
 
-$\mathrm{left}(i) = 2i+1$, $\mathrm{right}(i) = 2i+2$, $\mathrm{parent}(i) = \lfloor (i-1)/2 \rfloor$.
+$`\mathrm{left}(i) = 2i+1`$, $`\mathrm{right}(i) = 2i+2`$, $`\mathrm{parent}(i) = \lfloor (i-1)/2 \rfloor`$.
 
-Max-heap property (size $s$): for every $1 \le k < s$, $A[\mathrm{parent}(k)] \ge A[k]$.
+Max-heap property (size $`s`$): for every $`1 \le k < s`$, $`A[\mathrm{parent}(k)] \ge A[k]`$.
 
-Lemma 1 (depth). Node $i$ is at depth $d(i) = \lfloor \lg(i+1) \rfloor$.
+Lemma 1 (depth). Node $`i`$ is at depth $`d(i) = \lfloor \lg(i+1) \rfloor`$.
 
-**Proof.** Put $j = i+1$ (1-based numbering), so the children of $j$ are $2j$ and $2j+1$. Level 0 is $\{1\}$. If level $d-1$ is $[2^{d-1}, 2^d - 1]$, its children are $[2^d, 2^{d+1} - 1]$, so by induction level $d$ is exactly that interval and contains $2^d$ nodes. Hence
+**Proof.** Put $`j = i+1`$ (1-based numbering), so the children of $`j`$ are $`2j`$ and $`2j+1`$. Level 0 is $`\{1\}`$. If level $`d-1`$ is $`[2^{d-1}, 2^d - 1]`$, its children are $`[2^d, 2^{d+1} - 1]`$, so by induction level $`d`$ is exactly that interval and contains $`2^d`$ nodes. Hence
 
-$$
+```math
 2^d \le j < 2^{d+1} \implies d \le \lg j < d+1,
-$$
+```
 
-so $d = \lfloor \lg j \rfloor = \lfloor \lg(i+1) \rfloor$. $\square$
+so $`d = \lfloor \lg j \rfloor = \lfloor \lg(i+1) \rfloor`$. $`\square`$
 
-Lemma 2 (height). In a heap of size $s$, node $i < s$ has height $h_s(i) = \lfloor \lg(s/(i+1)) \rfloor$ (the length of the longest downward path).
+Lemma 2 (height). In a heap of size $`s`$, node $`i < s`$ has height $`h_s(i) = \lfloor \lg(s/(i+1)) \rfloor`$ (the length of the longest downward path).
 
-**Proof.** With $j = i+1$, the 1-based left child of $j$ is $2j$. By induction, the leftmost descendant $k$ levels below $i$ has 1-based index $2^k j$, i.e. 0-based index $2^k(i+1) - 1$. It is the smallest index among the descendants at that level, so a level-$k$ descendant exists if and only if
+**Proof.** With $`j = i+1`$, the 1-based left child of $`j`$ is $`2j`$. By induction, the leftmost descendant $`k`$ levels below $`i`$ has 1-based index $`2^k j`$, i.e. 0-based index $`2^k(i+1) - 1`$. It is the smallest index among the descendants at that level, so a level-$`k`$ descendant exists if and only if
 
-$$
+```math
 2^k(i+1) - 1 \le s - 1 \iff 2^k \le \frac{s}{i+1}.
-$$
+```
 
-The largest such $k$ is $\lfloor \lg(s/(i+1)) \rfloor$. In particular the tree height is $\lfloor \lg s \rfloor$, and $i$ is a leaf if and only if $i \ge \lfloor s/2 \rfloor$. $\square$
+The largest such $`k`$ is $`\lfloor \lg(s/(i+1)) \rfloor`$. In particular the tree height is $`\lfloor \lg s \rfloor`$, and $`i`$ is a leaf if and only if $`i \ge \lfloor s/2 \rfloor`$. $`\square`$
 
-Lemma 3 (counting nodes by height).For every integer $h \ge 0$, the number of nodes of height at least $h$ is exactly $\lfloor s/2^h \rfloor$.
+Lemma 3 (counting nodes by height).For every integer $`h \ge 0`$, the number of nodes of height at least $`h`$ is exactly $`\lfloor s/2^h \rfloor`$.
 
-**Proof.** By Lemma 2, $h_s(i) \ge h \iff 2^h(i+1) \le s \iff i+1 \le \lfloor s/2^h \rfloor$, where the last step holds because $i+1$ is an integer. So the nodes of height at least $h$ are exactly $i = 0, \dots, \lfloor s/2^h \rfloor - 1$. $\square$
+**Proof.** By Lemma 2, $`h_s(i) \ge h \iff 2^h(i+1) \le s \iff i+1 \le \lfloor s/2^h \rfloor`$, where the last step holds because $`i+1`$ is an integer. So the nodes of height at least $`h`$ are exactly $`i = 0, \dots, \lfloor s/2^h \rfloor - 1`$. $`\square`$
 
 
-Lemma 4 (sum of heights).For every $s \ge 0$,
+Lemma 4 (sum of heights).For every $`s \ge 0`$,
 
-$$
+```math
 \sum_{i=0}^{s-1} h_s(i) = s - \nu(s).
-$$
+```
 
-Proof.Count each node once for every $h$ with $1 \le h \le h_s(i)$. By Lemma 3,
+Proof.Count each node once for every $`h`$ with $`1 \le h \le h_s(i)`$. By Lemma 3,
 
-$$
+```math
 \sum_{i=0}^{s-1} h_s(i) = \sum_{h \ge 1} \#\{\, i : h_s(i) \ge h \,\} = \sum_{h \ge 1} \left\lfloor \frac{s}{2^h} \right\rfloor = s - \nu(s).
-$$
+```
 
-The last step is Legendre's formula for the exponent of 2 in $s!$. $\square$
+The last step is Legendre's formula for the exponent of 2 in $`s!`$. $`\square`$
 
-Lemma 5 (closed form of $F$).For $m \ge 1$ with $L = \lfloor \lg m \rfloor$,
+Lemma 5 (closed form of $`F`$).For $`m \ge 1`$ with $`L = \lfloor \lg m \rfloor`$,
 
-$$
+```math
 F(m) = \sum_{k=1}^{m} \lfloor \lg k \rfloor = (m+1)L - 2^{L+1} + 2,
-$$
+```
 
-and $m \lg m - 3m < F(m) \le m \lg m$, so $F(m) = \Theta(m \log m)$.
+and $`m \lg m - 3m < F(m) \le m \lg m`$, so $`F(m) = \Theta(m \log m)`$.
 
-**Proof.** $\lfloor \lg k \rfloor = j$ for the $2^j$ values $k \in [2^j, 2^{j+1} - 1]$, and the last group $k \in [2^L, m]$ has $m - 2^L + 1$ values. Using $\sum_{j=0}^{L-1} j\,2^j = (L-2)\,2^L + 2$,
+**Proof.** $`\lfloor \lg k \rfloor = j`$ for the $`2^j`$ values $`k \in [2^j, 2^{j+1} - 1]`$, and the last group $`k \in [2^L, m]`$ has $`m - 2^L + 1`$ values. Using $`\sum_{j=0}^{L-1} j\,2^j = (L-2)\,2^L + 2`$,
 
-$$
+```math
 F(m) = \sum_{j=0}^{L-1} j\,2^j + L\,(m - 2^L + 1) = (m+1)L - 2^{L+1} + 2.
-$$
+```
 
-For the upper bound, $\lfloor \lg k \rfloor \le \lg k$, so $F(m) \le \lg(m!) \le m \lg m$. For the lower bound, $L > \lg m - 1$ and $2^{L+1} \le 2m$ give $F(m) > (m+1)(\lg m - 1) - 2m + 2 \ge m \lg m - 3m$. $\square$
+For the upper bound, $`\lfloor \lg k \rfloor \le \lg k`$, so $`F(m) \le \lg(m!) \le m \lg m`$. For the lower bound, $`L > \lg m - 1`$ and $`2^{L+1} \le 2m`$ give $`F(m) > (m+1)(\lg m - 1) - 2m + 2 \ge m \lg m - 3m`$. $`\square`$
 
-Lemma 6 (root is the maximum). In a max-heap, $A[0] \ge A[k]$ for all $k$.
+Lemma 6 (root is the maximum). In a max-heap, $`A[0] \ge A[k]`$ for all $`k`$.
 
-**Proof.** Follow the path from $k$ up to the root. Each step goes to a parent, which is $\ge$ its child, so by transitivity $A[0] \ge A[k]$. $\square$
+**Proof.** Follow the path from $`k`$ up to the root. Each step goes to a parent, which is $`\ge`$ its child, so by transitivity $`A[0] \ge A[k]`$. $`\square`$
 
 
 ## Correctness
@@ -539,81 +538,81 @@ Every algorithm changes A only by swapping two cells, so the output is always a 
 
 ### SIFT-DOWN(A, i₀, size)
 
-Pre: in the subtree of $i_0$ (restricted to indices $< \mathit{size}$), the heap property holds for every parent–child pair, except possibly the pairs $(i_0, \text{child of } i_0)$. In other words, both children of $i_0$ are roots of max-heaps.
+Pre: in the subtree of $`i_0`$ (restricted to indices $`< \mathit{size}`$), the heap property holds for every parent–child pair, except possibly the pairs $`(i_0, \text{child of } i_0)`$. In other words, both children of $`i_0`$ are roots of max-heaps.
 
-Post: the subtree of $i_0$ is a max-heap, and no cell outside that subtree has changed.
+Post: the subtree of $`i_0`$ is a max-heap, and no cell outside that subtree has changed.
 
-Invariant (at the while test, with current index $i$):
+Invariant (at the while test, with current index $`i`$):
 
-(1) every parent–child pair inside the subtree of $i_0$ satisfies the heap property, except possibly the pairs $(i, \text{child of } i)$;
+(1) every parent–child pair inside the subtree of $`i_0`$ satisfies the heap property, except possibly the pairs $`(i, \text{child of } i)`$;
 
-(2) if $i \ne i_0$, then $A[\mathrm{parent}(i)] \ge A[x]$ for every child $x$ of $i$ (the "grandparent" condition).
+(2) if $`i \ne i_0`$, then $`A[\mathrm{parent}(i)] \ge A[x]`$ for every child $`x`$ of $`i`$ (the "grandparent" condition).
 
-Initialisation: $i = i_0$. Part (1) is exactly the precondition, and (2) is vacuous.
+Initialisation: $`i = i_0`$. Part (1) is exactly the precondition, and (2) is vacuous.
 
-Maintenance: suppose the loop does not return. Then $c$ is the larger child of $i$ (lines 3–5 pick the right child only if it is strictly larger), and $A[c] > A[i]$. After the swap, the new $A[i]$ is the old $A[c]$, which is $\ge$ the old value of the sibling of $c$ and $>$ the old $A[i]$ (now at $c$), so both pairs $(i, \text{child of } i)$ hold. The pair $(\mathrm{parent}(i), i)$ holds by (2), because the new $A[i]$ is the old $A[c]$ and $c$ was a child of $i$; if $i = i_0$ there is no such pair inside the subtree. The children of $c$ were $\le$ the old $A[c]$ by (1), and the old $A[c]$ now sits at $\mathrm{parent}(c) = i$, so (2) holds for the new index $i \leftarrow c$. All other pairs are unchanged, so only the pairs $(c, \text{child of } c)$ may be violated, which is (1).
+Maintenance: suppose the loop does not return. Then $`c`$ is the larger child of $`i`$ (lines 3–5 pick the right child only if it is strictly larger), and $`A[c] > A[i]`$. After the swap, the new $`A[i]`$ is the old $`A[c]`$, which is $`\ge`$ the old value of the sibling of $`c`$ and $`>`$ the old $`A[i]`$ (now at $`c`$), so both pairs $`(i, \text{child of } i)`$ hold. The pair $`(\mathrm{parent}(i), i)`$ holds by (2), because the new $`A[i]`$ is the old $`A[c]`$ and $`c`$ was a child of $`i`$; if $`i = i_0`$ there is no such pair inside the subtree. The children of $`c`$ were $`\le`$ the old $`A[c]`$ by (1), and the old $`A[c]`$ now sits at $`\mathrm{parent}(c) = i`$, so (2) holds for the new index $`i \leftarrow c`$. All other pairs are unchanged, so only the pairs $`(c, \text{child of } c)`$ may be violated, which is (1).
 
-Termination: $i$ strictly increases ($c \ge 2i+1 > i$) and stays below $\mathit{size}$, so the loop ends after finitely many steps. It ends either because $i$ has no child, so no exceptional pairs remain, or because $A[i] \ge A[c] \ge A[\text{other child}]$, so the exceptional pairs hold. In both cases (1) has no exceptions left, so the subtree of $i_0$ is a max-heap. Every swap is between $i$ and a child of $i$, so no cell outside the subtree changes. $\square$
+Termination: $`i`$ strictly increases ($`c \ge 2i+1 > i`$) and stays below $`\mathit{size}`$, so the loop ends after finitely many steps. It ends either because $`i`$ has no child, so no exceptional pairs remain, or because $`A[i] \ge A[c] \ge A[\text{other child}]`$, so the exceptional pairs hold. In both cases (1) has no exceptions left, so the subtree of $`i_0`$ is a max-heap. Every swap is between $`i`$ and a child of $`i`$, so no cell outside the subtree changes. $`\square`$
 
 
 ### SIFT-UP(A, i₀)
 
-Pre: $A[0..i_0-1]$ is a max-heap.
+Pre: $`A[0..i_0-1]`$ is a max-heap.
 
-Post: $A[0..i_0]$ is a max-heap.
+Post: $`A[0..i_0]`$ is a max-heap.
 
-Invariant (at the while test, with current index $j$, called $i$ in Algorithm 4):
+Invariant (at the while test, with current index $`j`$, called $`i`$ in Algorithm 4):
 
-(1) every parent–child pair within $A[0..i_0]$ satisfies the heap property, except possibly $(\mathrm{parent}(j), j)$;
+(1) every parent–child pair within $`A[0..i_0]`$ satisfies the heap property, except possibly $`(\mathrm{parent}(j), j)`$;
 
-(2) if $j$ has a parent, then $A[\mathrm{parent}(j)] \ge A[x]$ for every child $x$ of $j$ inside $A[0..i_0]$.
+(2) if $`j`$ has a parent, then $`A[\mathrm{parent}(j)] \ge A[x]`$ for every child $`x`$ of $`j`$ inside $`A[0..i_0]`$.
 
-Initialisation: $j = i_0$.The pairs inside $A[0..i_0-1]$ hold by the precondition, and the only new pair is $(\mathrm{parent}(i_0), i_0)$. Node $i_0$ has no children inside $A[0..i_0]$, since they would be larger than $i_0$, so (2) is vacuous.
+Initialisation: $`j = i_0`$.The pairs inside $`A[0..i_0-1]`$ hold by the precondition, and the only new pair is $`(\mathrm{parent}(i_0), i_0)`$. Node $`i_0`$ has no children inside $`A[0..i_0]`$, since they would be larger than $`i_0`$, so (2) is vacuous.
 
-Maintenance: suppose $A[p] < A[j]$ with $p = \mathrm{parent}(j)$, so the two are swapped. The new $A[j]$ is the old $A[p]$, which is $\ge$ the children of $j$ by (2). The new $A[p]$ is the old $A[j]$, which is $>$ the old $A[p]$, and that in turn is $\ge$ the sibling of $j$. So every pair below $p$ now holds. For the new index $j \leftarrow p$, the children of $p$ are now the old $A[p]$ and the sibling, and both are $\le$ the old $A[p] \le A[\mathrm{parent}(p)]$, because that pair held before. So (2) holds, and only $(\mathrm{parent}(p), p)$ can be violated, which is (1).
+Maintenance: suppose $`A[p] < A[j]`$ with $`p = \mathrm{parent}(j)`$, so the two are swapped. The new $`A[j]`$ is the old $`A[p]`$, which is $`\ge`$ the children of $`j`$ by (2). The new $`A[p]`$ is the old $`A[j]`$, which is $`>`$ the old $`A[p]`$, and that in turn is $`\ge`$ the sibling of $`j`$. So every pair below $`p`$ now holds. For the new index $`j \leftarrow p`$, the children of $`p`$ are now the old $`A[p]`$ and the sibling, and both are $`\le`$ the old $`A[p] \le A[\mathrm{parent}(p)]`$, because that pair held before. So (2) holds, and only $`(\mathrm{parent}(p), p)`$ can be violated, which is (1).
 
-Termination: $j$ strictly decreases, so the loop ends. It ends either at $j = 0$, where there is no parent and so no exception, or because $A[p] \ge A[j]$, so the exceptional pair holds. In both cases $A[0..i_0]$ is a max-heap. For $i_0 = 0$ the loop is empty and the postcondition holds trivially. $\square$
+Termination: $`j`$ strictly decreases, so the loop ends. It ends either at $`j = 0`$, where there is no parent and so no exception, or because $`A[p] \ge A[j]`$, so the exceptional pair holds. In both cases $`A[0..i_0]`$ is a max-heap. For $`i_0 = 0`$ the loop is empty and the postcondition holds trivially. $`\square`$
 
 ### BUILD-MAX-HEAP (Floyd)
 
-Invariant: at the start of the iteration for $i$, every node $k$ with $i < k < n$ is the root of a max-heap.
+Invariant: at the start of the iteration for $`i`$, every node $`k`$ with $`i < k < n`$ is the root of a max-heap.
 
-Initialisation: $i = \lfloor n/2 \rfloor - 1$, and the nodes $\lfloor n/2 \rfloor, \dots, n-1$ are leaves (Lemma 2), so they are trivially heaps.
+Initialisation: $`i = \lfloor n/2 \rfloor - 1`$, and the nodes $`\lfloor n/2 \rfloor, \dots, n-1`$ are leaves (Lemma 2), so they are trivially heaps.
 
-Maintenance: each existing child of $i$, namely $2i+1$ and also $2i+2$ if $2i+2 < n$, has an index larger than $i$, so by the invariant it is a heap root. This is exactly the precondition of SIFT-DOWN, so after the call the subtree of $i$ is a heap. SIFT-DOWN changes only the subtree of $i$. A node $k > i$ outside that subtree is untouched, and a node $k > i$ inside it roots a subtree of a heap, so it is still a heap.
+Maintenance: each existing child of $`i`$, namely $`2i+1`$ and also $`2i+2`$ if $`2i+2 < n`$, has an index larger than $`i`$, so by the invariant it is a heap root. This is exactly the precondition of SIFT-DOWN, so after the call the subtree of $`i`$ is a heap. SIFT-DOWN changes only the subtree of $`i`$. A node $`k > i`$ outside that subtree is untouched, and a node $`k > i`$ inside it roots a subtree of a heap, so it is still a heap.
 
-Termination: the loop ends with $i = -1$, so node 0 is a heap root, i.e. $A[0..n-1]$ is a max-heap. For $n = 0$ and $n = 1$ the loop is empty and the array is trivially a max-heap. Since swaps only rearrange elements, the result is a max-heap that is a permutation of the input. $\square$
+Termination: the loop ends with $`i = -1`$, so node 0 is a heap root, i.e. $`A[0..n-1]`$ is a max-heap. For $`n = 0`$ and $`n = 1`$ the loop is empty and the array is trivially a max-heap. Since swaps only rearrange elements, the result is a max-heap that is a permutation of the input. $`\square`$
 
 ### BUILD-MAX-HEAP-INSERT (Williams)
 
-Invariant: before the iteration for $i$, $A[0..i-1]$ is a max-heap.
+Invariant: before the iteration for $`i`$, $`A[0..i-1]`$ is a max-heap.
 
-Initialisation: $i = 1$, and $A[0..0]$ is trivially a heap.
+Initialisation: $`i = 1`$, and $`A[0..0]`$ is trivially a heap.
 
-Maintenance: the precondition of SIFT-UP(A, i) holds, so afterwards $A[0..i]$ is a heap.
+Maintenance: the precondition of SIFT-UP(A, i) holds, so afterwards $`A[0..i]`$ is a heap.
 
-Termination: the loop ends with $i = n$, so $A[0..n-1]$ is a max-heap. For $n \le 1$ the loop is empty. $\square$
+Termination: the loop ends with $`i = n`$, so $`A[0..n-1]`$ is a max-heap. For $`n \le 1`$ the loop is empty. $`\square`$
 
 ### HEAPSORT
 
-Invariant (at the start of the iteration for $\mathit{end}$):
+Invariant (at the start of the iteration for $`\mathit{end}`$):
 
-(1) $A[0..\mathit{end}]$ is a max-heap;
+(1) $`A[0..\mathit{end}]`$ is a max-heap;
 
-(2) $A[\mathit{end}+1..n-1]$ holds the $n-1-\mathit{end}$ largest elements of the input, in sorted order;
+(2) $`A[\mathit{end}+1..n-1]`$ holds the $`n-1-\mathit{end}`$ largest elements of the input, in sorted order;
 
-(3) every element of $A[0..\mathit{end}]$ is $\le$ every element of $A[\mathit{end}+1..n-1]$.
+(3) every element of $`A[0..\mathit{end}]`$ is $`\le`$ every element of $`A[\mathit{end}+1..n-1]`$.
 
-Initialisation: $\mathit{end} = n-1$. Part (1) holds because both builds produce a max-heap (proved above), and (2) and (3) are vacuous.
+Initialisation: $`\mathit{end} = n-1`$. Part (1) holds because both builds produce a max-heap (proved above), and (2) and (3) are vacuous.
 
-Maintenance: by Lemma 6, $A[0]$ is the maximum of $A[0..\mathit{end}]$, and by (3) it is $\le$ everything already placed. Swapping it to position $\mathit{end}$ therefore extends (2) and (3) by one position. After the swap, every pair inside $A[0..\mathit{end}-1]$ that does not involve the root is unchanged, so the children of 0 are still heap roots. SIFT-DOWN(A, 0, end) then restores (1) for the smaller heap $A[0..\mathit{end}-1]$.
+Maintenance: by Lemma 6, $`A[0]`$ is the maximum of $`A[0..\mathit{end}]`$, and by (3) it is $`\le`$ everything already placed. Swapping it to position $`\mathit{end}`$ therefore extends (2) and (3) by one position. After the swap, every pair inside $`A[0..\mathit{end}-1]`$ that does not involve the root is unchanged, so the children of 0 are still heap roots. SIFT-DOWN(A, 0, end) then restores (1) for the smaller heap $`A[0..\mathit{end}-1]`$.
 
-Termination: the loop ends with $\mathit{end} = 0$. Then $A[1..n-1]$ is sorted and every element of it is $\ge A[0]$, so the whole array is sorted. $\square$
+Termination: the loop ends with $`\mathit{end} = 0`$. Then $`A[1..n-1]`$ is sorted and every element of it is $`\ge A[0]`$, so the whole array is sorted. $`\square`$
 
 
 ### Edge cases (n = 0, 1, 2)
 
-For $n = 0$ and $n = 1$ both loops are empty, and an array with 0 or 1 elements is already sorted. For $n = 2$ the build makes one comparison and the sort loop does one swap. In the C++ code the guard `if (n < 2) return;` is needed because the sort loop starts at `end = n - 1`, which would wrap around to a huge value for $n = 0$ with the unsigned `std::size_t`. The build loop needs no guard, since it counts $i$ from $\lfloor n/2 \rfloor$ down to 1 and calls `sift_down` on $i - 1$.
+For $`n = 0`$ and $`n = 1`$ both loops are empty, and an array with 0 or 1 elements is already sorted. For $`n = 2`$ the build makes one comparison and the sort loop does one swap. In the C++ code the guard `if (n < 2) return;` is needed because the sort loop starts at `end = n - 1`, which would wrap around to a huge value for $`n = 0`$ with the unsigned `std::size_t`. The build loop needs no guard, since it counts $`i`$ from $`\lfloor n/2 \rfloor`$ down to 1 and calls `sift_down` on $`i - 1`$.
 
 ## Testing
 
@@ -630,9 +629,9 @@ The tested input families are:
 - **Inputs with duplicates:** arrays whose values are drawn from a small range, increasing the frequency of equal keys.
 - **Extreme values:** arrays containing `INT_MIN`, `INT_MAX`, and intermediate integer values, testing comparisons across the available integer range.
 
-The tested sizes are $n = 0, 1, 2, 3, 7, 8, 9, 15, 16, 17, 100, 1000, 10000$. In particular, sizes immediately below, at, and above powers of two are included because they produce different heap shapes and exercise changes in tree height.
+The tested sizes are $`n = 0, 1, 2, 3, 7, 8, 9, 15, 16, 17, 100, 1000, 10000`$. In particular, sizes immediately below, at, and above powers of two are included because they produce different heap shapes and exercise changes in tree height.
 
-Additional exhaustive tests enumerate every permutation of the integers $0,\ldots,n-1$, for each $1 \leq n \leq 8$. Both implementations are tested against every permutation, providing coverage of all possible relative key orderings for these small input sizes.
+Additional exhaustive tests enumerate every permutation of the integers $`0,\ldots,n-1`$, for each $`1 \leq n \leq 8`$. Both implementations are tested against every permutation, providing coverage of all possible relative key orderings for these small input sizes.
 
 ### Oracles
 
@@ -642,14 +641,14 @@ Several independent checks are used to establish the correctness of the implemen
 
 **Heap-property verification:** After each heap construction procedure, `is_max_heap` checks whether every parent is greater than or equal to its children. This verifies that both construction algorithms produce a valid max-heap before the sorting phase.
 
-**Exhaustive permutations verification:** For arrays of up to eight distinct elements, the expected result is known exactly: the sorted sequence must be $(0,1,\ldots,n-1)$. Every permutation is checked against this result, independently of the `std::sort` oracle.
+**Exhaustive permutations verification:** For arrays of up to eight distinct elements, the expected result is known exactly: the sorted sequence must be $`(0,1,\ldots,n-1)`$. Every permutation is checked against this result, independently of the `std::sort` oracle.
 
 **Theoretical cost bounds:** The analytical results in the report also provide additional checks for the operation counters. In particular:
 
-- For Williams' insertion-based build on ascending input, the number of comparisons and swaps is exactly $(F(n))$.
-- For either build algorithm on descending or all-equal input, heap construction requires $n-1$ comparisons and zero swaps.
-- For all-equal input, the complete sorting algorithm requires exactly $3n-6$ comparisons, for $n \geq 3$.
-- For any input, Floyd's build requires at most $2(n-\nu(n))$ comparisons, while the sorting phase requires at most $2F(n-1)$ comparisons.
+- For Williams' insertion-based build on ascending input, the number of comparisons and swaps is exactly $`(F(n))`$.
+- For either build algorithm on descending or all-equal input, heap construction requires $`n-1`$ comparisons and zero swaps.
+- For all-equal input, the complete sorting algorithm requires exactly $`3n-6`$ comparisons, for $`n \geq 3`$.
+- For any input, Floyd's build requires at most $`2(n-\nu(n))`$ comparisons, while the sorting phase requires at most $`2F(n-1)`$ comparisons.
 
 These theoretical values provide checks on the measured operation counts and allow the experimental results to be compared with the established worst-case and best-case bounds.
 
@@ -692,7 +691,7 @@ Grouped by type of input, the results are as follows:
 
 The correctness tests operate exclusively on arrays of C++ `int` values. Consequently, they do not establish correctness or performance for other data types, such as floating-point values or objects with custom comparison operators.
 
-The largest array size in the dedicated test harness is 10,000 elements. Although this provides coverage of several heap sizes and tree shapes, it does not establish correctness through exhaustive testing or stress testing at substantially larger sizes. The exhaustive permutation tests are necessarily restricted to $n \leq 8$, since the number of permutations grows factorially.
+The largest array size in the dedicated test harness is 10,000 elements. Although this provides coverage of several heap sizes and tree shapes, it does not establish correctness through exhaustive testing or stress testing at substantially larger sizes. The exhaustive permutation tests are necessarily restricted to $`n \leq 8`$, since the number of permutations grows factorially.
 
 The random tests use two fixed seeds and therefore cover only a limited selection of randomly generated inputs. They improve reproducibility but cannot represent every possible random distribution or input ordering.
 
@@ -707,52 +706,52 @@ Line-by-line costs:
 
 ### SIFT-DOWN(A, i, size)
 
-Let $t$ be the number of loop iterations, counting a last iteration that ends with `return`. Every iteration except possibly the last one moves $i$ one level down, and the loop runs only while $i$ has a child, so $t \le h_{\mathit{size}}(i)$.
+Let $`t`$ be the number of loop iterations, counting a last iteration that ends with `return`. Every iteration except possibly the last one moves $`i`$ one level down, and the loop runs only while $`i`$ has a child, so $`t \le h_{\mathit{size}}(i)`$.
 
 | Line | Statement | Cost | Times executed |
 |---|---|---|---|
-| 1 | `while 2i+1 < size` | $c_1$ | $\le t+1$ |
-| 2 | `c ← 2i+1` | $c_2$ | $t$ |
-| 3 | `if c+1 < size and A[c+1] > A[c]` | $c_3$ (at most 1 key comparison) | $t$ |
-| 4 | `c ← c+1` | $c_4$ | $\le t$ |
-| 6 | `if A[i] ≥ A[c]` | $c_6$ (1 key comparison) | $t$ |
-| 7 | `return` | $c_7$ | $\le 1$ |
-| 9 | `swap A[i] ↔ A[c]; i ← c` | $c_9$ (1 swap) | $\le t$ |
+| 1 | `while 2i+1 < size` | $`c_1`$ | $`\le t+1`$ |
+| 2 | `c ← 2i+1` | $`c_2`$ | $`t`$ |
+| 3 | `if c+1 < size and A[c+1] > A[c]` | $`c_3`$ (at most 1 key comparison) | $`t`$ |
+| 4 | `c ← c+1` | $`c_4`$ | $`\le t`$ |
+| 6 | `if A[i] ≥ A[c]` | $`c_6`$ (1 key comparison) | $`t`$ |
+| 7 | `return` | $`c_7`$ | $`\le 1`$ |
+| 9 | `swap A[i] ↔ A[c]; i ← c` | $`c_9`$ (1 swap) | $`\le t`$ |
 
 Lines 5, 8 and 10 only close a block and cost nothing. Adding up the table,
 
-$$
+```math
 T_{SD}(i, \mathit{size}) \le (c_1+c_2+c_3+c_4+c_6+c_9)\,t + (c_1+c_7) = a\,t + b \le a\,h_{\mathit{size}}(i) + b
-$$
+```
 
-for constants $a$ and $b$. Each round makes at most 2 key comparisons (lines 3 and 6) and at most 1 swap (line 9), so SIFT-DOWN makes at most $2\,h_{\mathit{size}}(i)$ key comparisons and at most $h_{\mathit{size}}(i)$ swaps.
+for constants $`a`$ and $`b`$. Each round makes at most 2 key comparisons (lines 3 and 6) and at most 1 swap (line 9), so SIFT-DOWN makes at most $`2\,h_{\mathit{size}}(i)`$ key comparisons and at most $`h_{\mathit{size}}(i)`$ swaps.
 
 ### SIFT-UP(A, i)
 
-Here $c_k$ is the cost of line $k$ of Algorithm 4 (lines 6–15),and $t$ is the number of loop iterations, counting a last iteration that ends with `return`.
+Here $`c_k`$ is the cost of line $`k`$ of Algorithm 4 (lines 6–15),and $`t`$ is the number of loop iterations, counting a last iteration that ends with `return`.
 
 | Line | Statement | Cost | Times executed |
 |---|---|---|---|
-| 7 | `while i > 0` | $c_7$ | $\le t+1$ |
-| 8 | `p ← ⌊(i−1)/2⌋` | $c_8$ | $t$ |
-| 9 | `if A[p] < A[i]` | $c_9$ (1 key comparison) | $t$ |
-| 10 | `swap A[p] ↔ A[i]; i ← p` | $c_{10}$ (1 swap) | $\le t$ |
-| 12 | `return` | $c_{12}$ | $\le 1$ |
+| 7 | `while i > 0` | $`c_7`$ | $`\le t+1`$ |
+| 8 | `p ← ⌊(i−1)/2⌋` | $`c_8`$ | $`t`$ |
+| 9 | `if A[p] < A[i]` | $`c_9`$ (1 key comparison) | $`t`$ |
+| 10 | `swap A[p] ↔ A[i]; i ← p` | $`c_{10}`$ (1 swap) | $`\le t`$ |
+| 12 | `return` | $`c_{12}`$ | $`\le 1`$ |
 
 Lines 11, 13, 14 and 15 (`else`, `end if`, `end while`, `end procedure`) only mark the structure and cost nothing.Adding up the table,
-$$
+```math
 T_{SU}(i) \le (c_7+c_8+c_9+c_{10})\,t + (c_7+c_{12}) = a'\,t + b'.
-$$
+```
 
-Every iteration except possibly the last one moves $i$ one level up ($i \leftarrow p$), and the loop runs only while $i > 0$,
+Every iteration except possibly the last one moves $`i`$ one level up ($`i \leftarrow p`$), and the loop runs only while $`i > 0`$,
 
-so $t$ is at most the number of levels above $i$, which is $d(i) = \lfloor \lg(i+1) \rfloor$ by Lemma 1. Therefore
+so $`t`$ is at most the number of levels above $`i`$, which is $`d(i) = \lfloor \lg(i+1) \rfloor`$ by Lemma 1. Therefore
 
-$$
+```math
 T_{SU}(i) \le a'\,d(i) + b' = O(\log(i+1)),
-$$
+```
 
-with exactly $t$ key comparisons (one per iteration, line 9) and at most $t$ swaps.
+with exactly $`t`$ key comparisons (one per iteration, line 9) and at most $`t`$ swaps.
 
 So the two procedures mirror each other: SIFT-DOWN pays for the levels below a node, and SIFT-UP pays for the levels above it.
 
@@ -760,95 +759,95 @@ So the two procedures mirror each other: SIFT-DOWN pays for the levels below a n
 
 | Line | Statement | Cost | Times executed |
 |---|---|---|---|
-| 1 | `for i ← ⌊n/2⌋−1 downto 0` | $c_1$ | $\lfloor n/2 \rfloor + 1$ ($\lfloor n/2 \rfloor$ true, 1 false) |
-| 2 | `SIFT-DOWN(A, i, n)` | $T_{SD}(i, n)$ | once per $i$ |
+| 1 | `for i ← ⌊n/2⌋−1 downto 0` | $`c_1`$ | $`\lfloor n/2 \rfloor + 1`$ ($`\lfloor n/2 \rfloor`$ true, 1 false) |
+| 2 | `SIFT-DOWN(A, i, n)` | $`T_{SD}(i, n)`$ | once per $`i`$ |
 
-Line 3 only closes the loop and costs nothing; $c_1$ includes the loop test and the decrement. Using $T_{SD}(i, n) \le a\,h_n(i) + b$ from the SIFT-DOWN table,
+Line 3 only closes the loop and costs nothing; $`c_1`$ includes the loop test and the decrement. Using $`T_{SD}(i, n) \le a\,h_n(i) + b`$ from the SIFT-DOWN table,
 
-$$
+```math
 B_F(n) = c_1\left(\left\lfloor \frac{n}{2} \right\rfloor + 1\right) + \sum_{i=0}^{\lfloor n/2 \rfloor - 1} T_{SD}(i, n) \le c_1\left(\frac{n}{2} + 1\right) + b\,\frac{n}{2} + a \sum_{i} h_n(i).
-$$
+```
 
-The only interesting part is $\sum_i h_n(i)$. The trick is to count each node once for every level it has below it, by grouping:
+The only interesting part is $`\sum_i h_n(i)`$. The trick is to count each node once for every level it has below it, by grouping:
 
-$$
+```math
 \sum_i h_n(i) = \#\{\text{height} \ge 1\} + \#\{\text{height} \ge 2\} + \#\{\text{height} \ge 3\} + \cdots
-$$
+```
 
-A node of height 3 appears in the first three terms, so it is counted exactly 3 times, which is its height. By Lemma 3 the number of nodes of height at least $h$ is $\lfloor n/2^h \rfloor$: half the nodes have something below them, a quarter have at least two levels below them, and so on. So
+A node of height 3 appears in the first three terms, so it is counted exactly 3 times, which is its height. By Lemma 3 the number of nodes of height at least $`h`$ is $`\lfloor n/2^h \rfloor`$: half the nodes have something below them, a quarter have at least two levels below them, and so on. So
 
-$$
+```math
 \sum_i h_n(i) = \left\lfloor \frac{n}{2} \right\rfloor + \left\lfloor \frac{n}{4} \right\rfloor + \left\lfloor \frac{n}{8} \right\rfloor + \cdots \le n \left( \frac{1}{2} + \frac{1}{4} + \frac{1}{8} + \cdots \right) = n,
-$$
+```
 
-using the geometric series $\tfrac12 + \tfrac14 + \cdots = 1$. Hence $B_F(n) = O(n)$. The build also calls SIFT-DOWN $\lfloor n/2 \rfloor$ times, and each call costs at least a constant, so it is also $\Omega(n)$. That gives $\Theta(n)$ in every case.
+using the geometric series $`\tfrac12 + \tfrac14 + \cdots = 1`$. Hence $`B_F(n) = O(n)`$. The build also calls SIFT-DOWN $`\lfloor n/2 \rfloor`$ times, and each call costs at least a constant, so it is also $`\Omega(n)`$. That gives $`\Theta(n)`$ in every case.
 
 For the exact counts, note that leaves have height 0, so the sum over the internal nodes equals the sum over all nodes, and by Lemma 4
 
-$$
+```math
 \sum_{i=0}^{\lfloor n/2 \rfloor - 1} h_n(i) = \sum_{i=0}^{n-1} h_n(i) = \sum_{k \ge 1} \left\lfloor \frac{n}{2^k} \right\rfloor = n - \nu(n).
-$$
+```
 
-Since SIFT-DOWN makes at most 2 comparisons and 1 swap per level, for $n \ge 1$
+Since SIFT-DOWN makes at most 2 comparisons and 1 swap per level, for $`n \ge 1`$
 
-$$
+```math
 C_F(n) \le 2\,(n - \nu(n)) < 2n, \qquad S_F(n) \le n - \nu(n) < n.
-$$
+```
 ### Williams' build, BUILD-MAX-HEAP-INSERT
 
 | Line | Statement | Cost | Times executed |
 |---|---|---|---|
-| 2 | `for i ← 1 to n−1` | $c_2$ | $n$ ($n-1$ true, 1 false) |
-| 3 | `SIFT-UP(A, i)` | $T_{SU}(i)$ | once per $i$ |
+| 2 | `for i ← 1 to n−1` | $`c_2`$ | $`n`$ ($`n-1`$ true, 1 false) |
+| 3 | `SIFT-UP(A, i)` | $`T_{SU}(i)`$ | once per $`i`$ |
 
-Lines 1, 4 and 5 only open or close the procedure and the loop, and cost nothing; $c_2$ includes the loop test and the increment. Using $T_{SU}(i) \le a'\,d(i) + b'$ from the SIFT-UP table, for $n \ge 1$
+Lines 1, 4 and 5 only open or close the procedure and the loop, and cost nothing; $`c_2`$ includes the loop test and the increment. Using $`T_{SU}(i) \le a'\,d(i) + b'`$ from the SIFT-UP table, for $`n \ge 1`$
 
-$$
+```math
 B_W(n) = c_2\,n + \sum_{i=1}^{n-1} T_{SU}(i) \le c_2\,n + b'(n-1) + a' \sum_{i=1}^{n-1} \lfloor \lg(i+1) \rfloor,
-$$
+```
 
-and the last sum is exactly $F(n)$ (substitute $k = i+1$).
+and the last sum is exactly $`F(n)`$ (substitute $`k = i+1`$).
 
-Upper bound: every term of the sum is at most $\lg n$ and there are $n-1$ terms, so the sum is at most $n \lg n$, and $B_W(n) = O(n \log n)$.
+Upper bound: every term of the sum is at most $`\lg n`$ and there are $`n-1`$ terms, so the sum is at most $`n \lg n`$, and $`B_W(n) = O(n \log n)`$.
 
-The worst case really reaches this bound, on input sorted in ascending order. Every new element is the largest so far, so it climbs all the way to the root and $t = d(i)$ exactly, and the cost is at least a constant times the sum. To see that the sum is $\Omega(n \log n)$, keep only the $\lfloor n/2 \rfloor$ terms with $i \ge \lceil n/2 \rceil$. For $n \ge 2$ each of them is at least $\lfloor \lg(n/2) \rfloor \ge \lg n - 2$, so
+The worst case really reaches this bound, on input sorted in ascending order. Every new element is the largest so far, so it climbs all the way to the root and $`t = d(i)`$ exactly, and the cost is at least a constant times the sum. To see that the sum is $`\Omega(n \log n)`$, keep only the $`\lfloor n/2 \rfloor`$ terms with $`i \ge \lceil n/2 \rceil`$. For $`n \ge 2`$ each of them is at least $`\lfloor \lg(n/2) \rfloor \ge \lg n - 2`$, so
 
-$$
+```math
 \sum_{i=1}^{n-1} \lfloor \lg(i+1) \rfloor \ \ge\ \left\lfloor \frac{n}{2} \right\rfloor (\lg n - 2) = \Omega(n \log n).
-$$
+```
 
-Best case (descending or all-equal input): every SIFT-UP runs its loop once, making one comparison and no swap, so $t = 1$ for every $i$ and $B_W(n) = \Theta(n)$.
+Best case (descending or all-equal input): every SIFT-UP runs its loop once, making one comparison and no swap, so $`t = 1`$ for every $`i`$ and $`B_W(n) = \Theta(n)`$.
 
 Intuitively, Floyd's build sums the heights, and the big bottom level contributes 0. Williams' build in the worst case sums the depths, and the big bottom level contributes the most.
 
 #### exact count
 
-The cost table above gives the running time. Here we count comparisons and swaps exactly. Let $C_W(n)$ and $S_W(n)$ be the comparisons and swaps of Williams' build, which calls SIFT-UP(A, i) for $i = 1, \dots, n-1$. Then
+The cost table above gives the running time. Here we count comparisons and swaps exactly. Let $`C_W(n)`$ and $`S_W(n)`$ be the comparisons and swaps of Williams' build, which calls SIFT-UP(A, i) for $`i = 1, \dots, n-1`$. Then
 
-$$
+```math
 \begin{aligned}
 C_W(n) &\le \sum_{i=1}^{n-1} \lfloor \lg(i+1) \rfloor && \text{SIFT-UP: at most 1 comparison per level above } i \\
       &= \sum_{k=2}^{n} \lfloor \lg k \rfloor          && \text{substitute } k = i+1 \\
       &= F(n)                                          && \text{since } \lfloor \lg 1 \rfloor = 0 \\
       &= (n+1)\lfloor \lg n \rfloor - 2^{\lfloor \lg n \rfloor + 1} + 2 && \text{by Lemma 5}
 \end{aligned}
-$$
+```
 
-and in the same way $S_W(n) \le F(n)$, since SIFT-UP makes at most one swap per level.
+and in the same way $`S_W(n) \le F(n)`$, since SIFT-UP makes at most one swap per level.
 
 #### Exact worst case
 
-On ascending input $0, 1, \dots, n-1$, each new element is larger than everything already in the heap, so it is larger than all its ancestors and climbs to the root, with exactly $\lfloor \lg(i+1) \rfloor$ comparisons and swaps for each $i$. So the bound is reached exactly, $C_W(n) = S_W(n) = F(n) = \Theta(n \log n)$ (Lemma 5). This holds with equality on all tested sizes (every $n \le 129$, 255–257 and 1000–1025), and an exhaustive search confirms it is the worst case over all permutations for $n \le 9$.
+On ascending input $`0, 1, \dots, n-1`$, each new element is larger than everything already in the heap, so it is larger than all its ancestors and climbs to the root, with exactly $`\lfloor \lg(i+1) \rfloor`$ comparisons and swaps for each $`i`$. So the bound is reached exactly, $`C_W(n) = S_W(n) = F(n) = \Theta(n \log n)`$ (Lemma 5). This holds with equality on all tested sizes (every $`n \le 129`$, 255–257 and 1000–1025), and an exhaustive search confirms it is the worst case over all permutations for $`n \le 9`$.
 
 #### Best case
 
-On descending or all-equal input, every SIFT-UP makes one comparison and stops, so $C_W(n) = n - 1$ and $S_W(n) = 0$.
+On descending or all-equal input, every SIFT-UP makes one comparison and stops, so $`C_W(n) = n - 1`$ and $`S_W(n) = 0`$.
 
 #### Average case (random permutation)
 
-$\Theta(n)$. Simulation gives about $2.28n$ comparisons and $1.28n$ swaps. In the literature, Bollobás and Simon (1985) proved that the average number of exchanges per insertion is bounded by a constant, and Hayward and McDiarmid (1991) give the detailed average-case analysis.
+$`\Theta(n)`$. Simulation gives about $`2.28n`$ comparisons and $`1.28n`$ swaps. In the literature, Bollobás and Simon (1985) proved that the average number of exchanges per insertion is bounded by a constant, and Hayward and McDiarmid (1991) give the detailed average-case analysis.
 
-In summary, Williams' build is $\Theta(n)$ in the best and average case and $\Theta(n \log n)$ in the worst case. In our simulations Williams' build uses more comparisons than Floyd's on random input ($2.28n$ against $1.88n$), and it is asymptotically worse on sorted input. This is the main algorithmic reason why Floyd's build is generally preferred.
+In summary, Williams' build is $`\Theta(n)`$ in the best and average case and $`\Theta(n \log n)`$ in the worst case. In our simulations Williams' build uses more comparisons than Floyd's on random input ($`2.28n`$ against $`1.88n`$), and it is asymptotically worse on sorted input. This is the main algorithmic reason why Floyd's build is generally preferred.
 
 ### HEAPSORT(A, n)
 
@@ -856,121 +855,122 @@ This table covers both variants (Algorithm 1).
 
 | Line | Statement | Cost | Times executed |
 |---|---|---|---|
-| 1 | `BUILD(A, n)` (Floyd or Williams) | $B(n)$ | 1 |
-| 2 | `for end ← n−1 downto 1` | $c_2$ | $n$ ($n-1$ true, 1 false) |
-| 3 | `swap A[0] ↔ A[end]` | $c_3$ | $n-1$ |
-| 4 | `SIFT-DOWN(A, 0, end)` | $T_{SD}(0, \mathit{end})$ | once per $\mathit{end}$ |
+| 1 | `BUILD(A, n)` (Floyd or Williams) | $`B(n)`$ | 1 |
+| 2 | `for end ← n−1 downto 1` | $`c_2`$ | $`n`$ ($`n-1`$ true, 1 false) |
+| 3 | `swap A[0] ↔ A[end]` | $`c_3`$ | $`n-1`$ |
+| 4 | `SIFT-DOWN(A, 0, end)` | $`T_{SD}(0, \mathit{end})`$ | once per $`\mathit{end}`$ |
 
-Line 5 only closes the loop and costs nothing; $c_2$ includes the loop test and the decrement. For $n \ge 1$,
+Line 5 only closes the loop and costs nothing; $`c_2`$ includes the loop test and the decrement. For $`n \ge 1`$,
 
-$$
+```math
 T(n) = B(n) + c_2\,n + c_3\,(n-1) + \sum_{\mathit{end}=1}^{n-1} T_{SD}(0, \mathit{end}),
-$$
+```
 
-where $B(n) = B_F(n)$ for Floyd and $B(n) = B_W(n)$ for Williams, and $T_{SD}(0, \mathit{end})$ is the cost of SIFT-DOWN on the heap $A[0..\mathit{end}-1]$ of size $\mathit{end}$. One formula covers both variants, because lines 2–5 are the same in both and only $B(n)$ differs.
+where $`B(n) = B_F(n)`$ for Floyd and $`B(n) = B_W(n)`$ for Williams, and $`T_{SD}(0, \mathit{end})`$ is the cost of SIFT-DOWN on the heap $`A[0..\mathit{end}-1]`$ of size $`\mathit{end}`$. One formula covers both variants, because lines 2–5 are the same in both and only $`B(n)`$ differs.
 
-For the sort-down sum, each SIFT-DOWN starts from the root of a heap of size $\mathit{end}$, whose height is $\lfloor \lg \mathit{end} \rfloor$ (Lemma 2), so
+For the sort-down sum, each SIFT-DOWN starts from the root of a heap of size $`\mathit{end}`$, whose height is $`\lfloor \lg \mathit{end} \rfloor`$ (Lemma 2), so
 
-$$
+```math
 \sum_{\mathit{end}=1}^{n-1} T_{SD}(0, \mathit{end}) \le \sum_{\mathit{end}=1}^{n-1} \left(a \lfloor \lg \mathit{end} \rfloor + b\right) \le a\,(n-1)\lg n + b\,(n-1) = O(n \log n).
-$$
+```
 
 Putting it together:
 
-$$
+```math
 \text{Floyd: } T(n) = \Theta(n) + O(n \log n) = O(n \log n), \qquad \text{Williams: } T(n) = O(n \log n) + O(n \log n) = O(n \log n).
-$$
+```
 
-The lower bound in the sort-down section below shows that both are also $\Omega(n \log n)$ in the worst case and on average over random permutations of distinct keys.
+The lower bound in the sort-down section below shows that both are also $`\Omega(n \log n)`$ in the worst case and on average over random permutations of distinct keys.
 
 ### Floyd's build is Θ(n) in every case
 
-The cost table above gives $C_F(n) \le 2(n-\nu(n)) < 2n$ and $S_F(n) \le n-\nu(n) < n$, which is the exact form of the textbook argument (CLRS, Section 6.3). Here we look at how tight these bounds are, and at the best and average case.
+The cost table above gives $`C_F(n) \le 2(n-\nu(n)) < 2n`$ and $`S_F(n) \le n-\nu(n) < n`$, which is the exact form of the textbook argument (CLRS, Section 6.3). Here we look at how tight these bounds are, and at the best and average case.
 
 #### Worst case
 
-An exhaustive check over all permutations for $n \le 9$ shows that the bound $2(n-\nu(n))$ is attained for odd $n$ ($n = 3, 5, 7, 9$). For even $n$ it is not attained; for example, for $n = 8$ the true worst case is 11 comparisons against a bound of 14. One reason is that for even $n$ one node has only one child, and a level there costs 1 comparison, not 2.
+An exhaustive check over all permutations for $`n \le 9`$ shows that the bound $`2(n-\nu(n))`$ is attained for odd $`n`$ ($`n = 3, 5, 7, 9`$). For even $`n`$ it is not attained; for example, for $`n = 8`$ the true worst case is 11 comparisons against a bound of 14. One reason is that for even $`n`$ one node has only one child, and a level there costs 1 comparison, not 2.
 
 #### Best case
 
-Line 6 of Algorithm 2 runs at least once at every internal node, so $C_F(n) \ge \lfloor n/2 \rfloor$. If the input is already a heap (for example descending, or all keys equal), every SIFT-DOWN returns in its first iteration. There, a node with two children makes one comparison between the children and one between itself and the larger child, and a node with one child makes only the second comparison, so each internal node makes exactly as many comparisons as it has children. So $C_F(n) = n - 1$, one comparison per edge of the tree, and $S_F(n) = 0$ (verified for $n < 3000$).
+Line 6 of Algorithm 2 runs at least once at every internal node, so $`C_F(n) \ge \lfloor n/2 \rfloor`$. If the input is already a heap (for example descending, or all keys equal), every SIFT-DOWN returns in its first iteration. There, a node with two children makes one comparison between the children and one between itself and the larger child, and a node with one child makes only the second comparison, so each internal node makes exactly as many comparisons as it has children. So $`C_F(n) = n - 1`$, one comparison per edge of the tree, and $`S_F(n) = 0`$ (verified for $`n < 3000`$).
 
 #### Average case (random permutation)
 
-About $1.88n$ comparisons and $0.74n$ swaps (simulation, $n = 2^{10}$ to $2^{17}$), in agreement with Doberkat's 1984 average-case analysis of Floyd's algorithm.
+About $`1.88n`$ comparisons and $`0.74n`$ swaps (simulation, $`n = 2^{10}`$ to $`2^{17}`$), in agreement with Doberkat's 1984 average-case analysis of Floyd's algorithm.
 
 
 ### Sort-down (shared by both variants)
 
-Let $C_S(n)$ and $S_S(n)$ be the comparisons and swaps of the sort-down phase (lines 2–5 of Algorithm 1). The iteration for $\mathit{end}$ calls SIFT-DOWN from the root of a heap of size $\mathit{end}$, whose height is $\lfloor \lg \mathit{end} \rfloor$, so for every input
+Let $`C_S(n)`$ and $`S_S(n)`$ be the comparisons and swaps of the sort-down phase (lines 2–5 of Algorithm 1). The iteration for $`\mathit{end}`$ calls SIFT-DOWN from the root of a heap of size $`\mathit{end}`$, whose height is $`\lfloor \lg \mathit{end} \rfloor`$, so for every input
 
-$$
+```math
 \begin{aligned}
 C_S(n) &\le \sum_{\mathit{end}=1}^{n-1} 2\,\lfloor \lg \mathit{end} \rfloor && \text{SIFT-DOWN from the root of a heap of size } \mathit{end} \\
        &= 2\,F(n-1)                                                         && \text{definition of } F \\
        &\le 2\,n \lg n                                                      && \text{since } F(m) \le m \lg m \text{ (Lemma 5)}
 \end{aligned}
-$$
-$$
-S_S(n) \le \underbrace{(n-1)}_{\text{line 3: root swaps}} + \underbrace{F(n-1)}_{\text{SIFT-DOWN swaps}}
-$$
+```
 
-The time of the sort-down is therefore $O(n \log n)$.
+```math
+S_S(n) \le \underbrace{(n-1)}_{\text{line 3: root swaps}} + \underbrace{F(n-1)}_{\text{SIFT-DOWN swaps}}
+```
+
+The time of the sort-down is therefore $`O(n \log n)`$.
 
 #### Lower bound (worst and average case, distinct keys)
 
-Heapsort is a comparison sort. Any comparison sort corresponds to a binary decision tree in which each of the $n!$ permutations of distinct keys reaches a different leaf. The worst case is the height of the tree, and the average over uniformly random permutations is the average depth of these $n!$ leaves. In a binary tree with $N$ leaves, both the height and the average leaf depth are at least $\lg N$, so both the worst-case and the average number of comparisons are at least
+Heapsort is a comparison sort. Any comparison sort corresponds to a binary decision tree in which each of the $`n!`$ permutations of distinct keys reaches a different leaf. The worst case is the height of the tree, and the average over uniformly random permutations is the average depth of these $`n!`$ leaves. In a binary tree with $`N`$ leaves, both the height and the average leaf depth are at least $`\lg N`$, so both the worst-case and the average number of comparisons are at least
 
-$$
+```math
 \lg n! \ \ge\ n \lg n - n \lg e \ \approx\ n \lg n - 1.44\,n.
-$$
+```
 
-Hence heapsort is $\Theta(n \log n)$ in the worst and average case, and it is asymptotically optimal among comparison sorts.
+Hence heapsort is $`\Theta(n \log n)`$ in the worst and average case, and it is asymptotically optimal among comparison sorts.
 
 #### Average-case constant
 
-Simulation on random permutations ($n = 2^{10}$ to $2^{17}$) gives $C_S(n) \approx 2n \lg n - 5n$ and $S_S(n) \approx n \lg n$, and our benchmark confirms the comparison count up to $n = 2^{24}$. So heapsort makes about twice the information-theoretic minimum of comparisons. This is the constant factor that bottom-up heapsort (Wegener 1993) later attacks.
+Simulation on random permutations ($`n = 2^{10}`$ to $`2^{17}`$) gives $`C_S(n) \approx 2n \lg n - 5n`$ and $`S_S(n) \approx n \lg n`$, and our benchmark confirms the comparison count up to $`n = 2^{24}`$. So heapsort makes about twice the information-theoretic minimum of comparisons. This is the constant factor that bottom-up heapsort (Wegener 1993) later attacks.
 
-Intuitively, the average is close to the worst case because the element swapped into the root comes from the last leaf, so it is typically one of the smallest elements. It therefore sinks almost all the way back down, about $\lg \mathit{end}$ levels at 2 comparisons each.
+Intuitively, the average is close to the worst case because the element swapped into the root comes from the last leaf, so it is typically one of the smallest elements. It therefore sinks almost all the way back down, about $`\lg \mathit{end}`$ levels at 2 comparisons each.
 
 #### Best case
 
 The best case depends on whether keys can be equal.
 
-Distinct keys: the best case is still $\Theta(n \log n)$. This does not follow from the decision-tree bound, which only bounds the worst and average case (insertion sort, for example, has a best case of $n-1$ comparisons). It is a theorem specific to heapsort (Schaffer and Sedgewick 1993; Bollobás, Fenner and Frieze 1996). Our simulation agrees: on descending input, which is already a heap, so the build makes no swaps, the sort-down costs about the same as on random input, about $1.71\,n \lg n$ comparisons at $n = 2^{17}$.
+Distinct keys: the best case is still $`\Theta(n \log n)`$. This does not follow from the decision-tree bound, which only bounds the worst and average case (insertion sort, for example, has a best case of $`n-1`$ comparisons). It is a theorem specific to heapsort (Schaffer and Sedgewick 1993; Bollobás, Fenner and Frieze 1996). Our simulation agrees: on descending input, which is already a heap, so the build makes no swaps, the sort-down costs about the same as on random input, about $`1.71\,n \lg n`$ comparisons at $`n = 2^{17}`$.
 
-All keys equal: $\Theta(n)$. Line 6 of Algorithm 2 uses $\ge$, so every SIFT-DOWN stops after its first iteration. Exactly, $C_S(n) = 2n - 5$ for $n \ge 3$, and in total $C(n) = (n-1) + (2n-5) = 3n - 6$, verified for $3 \le n < 3000$. If line 6 used $>$, equal keys would be swapped down needlessly and the cost would become $\Theta(n \log n)$. So this single character in the pseudocode decides the best case.
+All keys equal: $`\Theta(n)`$. Line 6 of Algorithm 2 uses $`\ge`$, so every SIFT-DOWN stops after its first iteration. Exactly, $`C_S(n) = 2n - 5`$ for $`n \ge 3`$, and in total $`C(n) = (n-1) + (2n-5) = 3n - 6`$, verified for $`3 \le n < 3000`$. If line 6 used $`>`$, equal keys would be swapped down needlessly and the cost would become $`\Theta(n \log n)`$. So this single character in the pseudocode decides the best case.
 
 ### Total running time
 
 | | Floyd heapsort | Williams heapsort |
 |---|---|---|
-| Worst-case comparisons | $\le 2(n-\nu(n)) + 2F(n-1) \le 2n \lg n + O(n)$ | $\le F(n) + 2F(n-1) \le 3n \lg n + O(n)$ |
-| Worst-case time | $\Theta(n \log n)$ | $\Theta(n \log n)$ |
-| Average comparisons (simulation) | $\approx 1.88n + 2n \lg n - 5n$ | $\approx 2.28n + 2n \lg n - 5n$ |
-| Average time | $\Theta(n \log n)$ | $\Theta(n \log n)$ |
-| Best case, distinct keys | $\Theta(n \log n)$ | $\Theta(n \log n)$ |
-| Best case, all keys equal ($n \ge 3$) | $\Theta(n)$, exactly $3n - 6$ comparisons | $\Theta(n)$, exactly $3n - 6$ comparisons |
-| Build phase alone (best / average / worst) | $\Theta(n)$ / $\Theta(n)$ / $\Theta(n)$ | $\Theta(n)$ / $\Theta(n)$ / $\Theta(n \log n)$ |
+| Worst-case comparisons | $`\le 2(n-\nu(n)) + 2F(n-1) \le 2n \lg n + O(n)`$ | $`\le F(n) + 2F(n-1) \le 3n \lg n + O(n)`$ |
+| Worst-case time | $`\Theta(n \log n)`$ | $`\Theta(n \log n)`$ |
+| Average comparisons (simulation) | $`\approx 1.88n + 2n \lg n - 5n`$ | $`\approx 2.28n + 2n \lg n - 5n`$ |
+| Average time | $`\Theta(n \log n)`$ | $`\Theta(n \log n)`$ |
+| Best case, distinct keys | $`\Theta(n \log n)`$ | $`\Theta(n \log n)`$ |
+| Best case, all keys equal ($`n \ge 3`$) | $`\Theta(n)`$, exactly $`3n - 6`$ comparisons | $`\Theta(n)`$, exactly $`3n - 6`$ comparisons |
+| Build phase alone (best / average / worst) | $`\Theta(n)`$ / $`\Theta(n)`$ / $`\Theta(n)`$ | $`\Theta(n)`$ / $`\Theta(n)`$ / $`\Theta(n \log n)`$ |
 
 ### Assumptions behind each bound
 
-- Comparison model: keys are compared in $O(1)$ and are only compared and swapped, never used in arithmetic. With comparisons that are not $O(1)$, multiply by the comparison cost.
+- Comparison model: keys are compared in $`O(1)`$ and are only compared and swapped, never used in arithmetic. With comparisons that are not $`O(1)`$, multiply by the comparison cost.
 - Uniform memory cost (RAM model): every array access costs the same. This is false on real hardware (see the practical analysis); the counts stay exact, but the time does not.
-- Average case means a uniformly random permutation of distinct keys. Inputs with duplicates follow a different distribution (for example, all-equal input is $\Theta(n)$).
-- The best case $\Theta(n \log n)$ assumes distinct keys; $\Theta(n)$ needs many equal keys and depends on the $\ge$ in line 6 of Algorithm 2.
-- The lower bound $\Omega(n \log n)$ applies to the worst and average case only, and only in the comparison model.
-- The exact counts ($n-1$, $F(n)$, $2n-5$, …) assume the pseudocode exactly as written: the right child is chosen only if strictly larger, $\ge$ in SIFT-DOWN, $<$ in SIFT-UP, and a short-circuit "and".
-- Indices fit in `size_t`, and $2i+2$ cannot overflow for any array that fits in memory.
+- Average case means a uniformly random permutation of distinct keys. Inputs with duplicates follow a different distribution (for example, all-equal input is $`\Theta(n)`$).
+- The best case $`\Theta(n \log n)`$ assumes distinct keys; $`\Theta(n)`$ needs many equal keys and depends on the $`\ge`$ in line 6 of Algorithm 2.
+- The lower bound $`\Omega(n \log n)`$ applies to the worst and average case only, and only in the comparison model.
+- The exact counts ($`n-1`$, $`F(n)`$, $`2n-5`$, …) assume the pseudocode exactly as written: the right child is chosen only if strictly larger, $`\ge`$ in SIFT-DOWN, $`<`$ in SIFT-UP, and a short-circuit "and".
+- Indices fit in `size_t`, and $`2i+2`$ cannot overflow for any array that fits in memory.
 
 
 ## Space, stability
 
 ### Space
 
-Auxiliary space is $\Theta(1)$: a constant number of indices (`i`, `c`, `p`, `end`) and one temporary for the swap, so heapsort is in place.
+Auxiliary space is $`\Theta(1)`$: a constant number of indices (`i`, `c`, `p`, `end`) and one temporary for the swap, so heapsort is in place.
 
-No recursion. SIFT-DOWN is iterative, so there is no $O(\log n)$ call stack; CLRS writes MAX-HEAPIFY recursively, and the iterative version removes that stack. No allocation inside `sort`: the only heap allocation is the `SortBuffer` itself (`new int[n]`), made before `sort()` is called. The SortMetrics fields alloc_count, peak_aux_bytes and buffer_moves therefore stay 0, since sort() never allocates or copies the buffer.
+No recursion. SIFT-DOWN is iterative, so there is no $`O(\log n)`$ call stack; CLRS writes MAX-HEAPIFY recursively, and the iterative version removes that stack. No allocation inside `sort`: the only heap allocation is the `SortBuffer` itself (`new int[n]`), made before `sort()` is called. The SortMetrics fields alloc_count, peak_aux_bytes and buffer_moves therefore stay 0, since sort() never allocates or copies the buffer.
  ### Stability
 
  Heapsort is not stable. The smallest example (found by exhaustive search, and it occurs with both variants) is: input [0a, 0b] → output [0b, 0a]. The build makes no swap, and line 3 swaps A[0] with A[1] unconditionally. Every sort-down step can carry an element past equal keys in the same way.
@@ -989,18 +989,18 @@ predictions.
 
 SIFT-DOWN makes up to 2 comparisons per level (one to pick the larger child,
 one to compare it with the parent), so the sort-down phase makes about
-$2n\lg n$ comparisons. Any comparison sort needs at least
-$\lg n! \approx n\lg n - 1.44n$, so heapsort uses about twice the minimum.
+$`2n\lg n`$ comparisons. Any comparison sort needs at least
+$`\lg n! \approx n\lg n - 1.44n`$, so heapsort uses about twice the minimum.
 For `int` keys a comparison is cheap (one instruction), so this factor 2
 matters less than the memory effects below; it would matter more for keys
 that are expensive to compare, such as strings.
-*Measured by:* `m.comparisons`, normalised by $n\lg n$ (total) and by $n$
+*Measured by:* `m.comparisons`, normalised by $`n\lg n`$ (total) and by $`n`$
 (build phase alone).
 
 ### Swaps and memory writes
 
 Each swap is 3 assignments (through a temporary). The sort-down phase makes
-about $n\lg n$ swaps, i.e. about $3n\lg n$ element assignments. Both papers
+about $`n\lg n`$ swaps, i.e. about $`3n\lg n`$ element assignments. Both papers
 instead keep the moving element in a variable (`copy` in Floyd, `in` in
 Williams) and move the other elements into the "hole", writing the moving
 element only once at the end: about one assignment per level instead of
@@ -1012,28 +1012,28 @@ smaller than the 3 : 1 ratio of assignments.
 
 ### Memory access and cache
 
-The heap is an implicit tree in the array: node $i$ has children $2i+1$ and
-$2i+2$. Two consequences:
+The heap is an implicit tree in the array: node $`i`$ has children $`2i+1`$ and
+$`2i+2`$. Two consequences:
 
  - The two children are adjacent and usually share a cache line, so choosing
   the larger child usually costs one cache-line fetch, although both values are still loaded and compared.
- - Parent and child are far apart once $i$ is large, because the index
+ - Parent and child are far apart once $`i`$ is large, because the index
   roughly doubles at every level. A 64-byte cache line holds 16 `int`s, so
   only the top 4 levels (nodes 0–14) share one or two lines. The top levels
   are touched by every sift-down and stay in cache; the lower levels do not.
-  If the cache holds $C$ elements, a sift-down from the root in a heap of $n$
-  elements incurs roughly $\log_2(n/C)$ cache misses.
+  If the cache holds $`C`$ elements, a sift-down from the root in a heap of $`n`$
+  elements incurs roughly $`\log_2(n/C)`$ cache misses.
 
 *Prediction:* the time per comparison stays roughly flat while the array
-($4n$ bytes) fits in a cache level, and rises in steps as $n$ crosses the
-L1, L2 and L3 sizes, even though comparisons per $n \lg n$ stays flat. This is
+($`4n`$ bytes) fits in a cache level, and rises in steps as $`n`$ crosses the
+L1, L2 and L3 sizes, even though comparisons per $`n \lg n`$ stays flat. This is
 the main reason why heapsort is usually slower in practice than
-quicksort-based sorts with the same $O(n\log n)$, whose accesses are mostly
+quicksort-based sorts with the same $`O(n\log n)`$, whose accesses are mostly
 sequential. Floyd's build does most of its work near the leaves, on nearby
-indices, so we expect it to have better locality than the sort-down phase; Williams' / sift-up climbs towards the root, whose levels are usually in cache.
+indices, so we expect it to have better locality than the sort-down phase; Williams' sift-up climbs towards the root, whose levels are usually in cache.
 These are predictions, not measured cache behaviour.
 *Measured by:* nanoseconds per comparison (`elapsed_us × 1000 / comparisons`)
-for $n$ from $2^{10}$ to $2^{24}$, compared with `std::sort` (GCC's
+for $`n`$ from $`2^{10}`$ to $`2^{24}`$, compared with `std::sort` (GCC's
 introsort) on the same inputs. This is elapsed time divided by the number of comparisons, not the isolated cost of one comparison: it also includes swaps, memory accesses, loop overhead and the counters.
 
 Measured: on random input the time per comparison stays at about 15–18 ns from n = 2^11 to n = 2^18, then rises to about 22.6 ns at n = 2^20 and about 30 ns from n = 2^22 to 2^24, although the number of comparisons per n lg n hardly changes. On the test machine (Intel Core i3-10110U, L3 cache 4 MiB) the array outgrows the L3 cache at about n = 2^20, which is where the rise begins. On ascending, descending, few-distinct and nearly sorted input the time per comparison stays at about 13–19 ns at every size; our reading is that their access pattern is regular enough for the hardware to hide the memory latency. The smallest size, n = 2^10, is an outlier (about 73 ns), probably because such short runs are dominated by fixed overheads.
@@ -1052,13 +1052,13 @@ Measured: at n = 2^16, random input costs 17.0 ns per comparison against 14.5 ns
 ### Recursion
 
 None. SIFT-DOWN and SIFT-UP are loops, so there is no call-stack growth
-(CLRS writes MAX-HEAPIFY recursively, which would use $O(\log n)$ stack),
+(CLRS writes MAX-HEAPIFY recursively, which would use $`O(\log n)`$ stack),
 and at `-O2` the helpers are likely to be inlined.
 
 ### Allocation
 
 `sort()` allocates nothing: the only heap allocation is the `SortBuffer`
-itself, created before the timed region. Extra space is $\Theta(1)$: a few
+itself, created before the timed region. Extra space is $`\Theta(1)`$: a few
 indices and one temporary. This is confirmed by the counters:
 `alloc_count` and `peak_aux_bytes` are 0 in every run.
 
@@ -1072,7 +1072,7 @@ call, so all reported times include the counter overhead.
 ### Build vs sort-down share
 
 From the counts we expect Floyd's build (about $`1.88n`$ comparisons on random input) to be a small part of the total: about 5% of the comparisons at $`n = 2^{20}`$, where the sort-down makes about $`35n`$. Williams' build on ascending input costs $`F(n) \approx (\lg n - 2)\,n`$, about $`18n`$ at $`n = 2^{20}`$, so there it is roughly a third of the total.
-Measured: at $n = 2^{24}$ Floyd's build takes 3.2% of the total time on random input, close to the 5% predicted from the counts. Williams' build on ascending input takes 40% of the total time; from the comparisons alone we expected about a third, but this build also makes $F(n)$ swaps, so in time it weighs more.
+Measured: at $`n = 2^{24}`$ Floyd's build takes 3.2% of the total time on random input, close to the 5% predicted from the counts. Williams' build on ascending input takes 40% of the total time; from the comparisons alone we expected about a third, but this build also makes $`F(n)`$ swaps, so in time it weighs more.
 
 ## Experimental evaluation
 
@@ -1086,7 +1086,7 @@ Each experiment tests one prediction from the theoretical and practical analysis
 | Q1 | Floyd's build is Θ(n) on every input; Williams' build is Θ(n log n) in the worst case (ascending input). | build comparisons / n vs n, ascending input, both variants |
 | Q2 | Williams' build is Θ(n) on average, with a larger constant than Floyd's (≈ 2.28n vs ≈ 1.88n). | build comparisons / n vs n, random input |
 | Q3 | The sort-down phase makes at most 2F(n−1) ≤ 2n lg n comparisons after either build; the exact count depends on the heap the build produces (for distinct keys about 1.5–1.8 n lg n at our sizes, ≈ 2n lg n − 5n on random input); even an input that is already a heap (descending) gives no Θ(n) best case for distinct keys. | sort-down comparisons / (n lg n), random vs descending vs ascending |
-| Q4 | With all keys equal and $n \ge 3$, heapsort is Θ(n): exactly $3n - 6$ comparisons in total. | all-equal input |
+| Q4 | With all keys equal and $`n \ge 3`$, heapsort is Θ(n): exactly $`3n - 6`$ comparisons in total. | all-equal input |
 | Q5 | The running time deviates from the counts because of the cache (time per comparison rises once the array exceeds a cache level) and branch prediction (random input is slower per comparison than structured input). | time per comparison vs n, all inputs, with cache-size markers |
 
 ### Input families
@@ -1121,7 +1121,7 @@ Why go up to 2^24 (16.7 M ints = 64 MB):this crosses the L1, L2 and L3 cache siz
 |---|---|---|---|---|
 | Floyd build comparisons | ≈ 1.88n | ≈ 2n | n − 1 (exact) | n − 1 (exact) |
 | Williams build comparisons | ≈ 2.28n | F(n) (exact) ≈ (lg n − 2)n | n − 1 (exact) | n − 1 (exact) |
-| Sort-down comparisons | ≈ 2n lg n − 5n | ≈ 1.68 n lg n (at 2^17) | ≈ 1.71 n lg n (at 2^17) | $2n - 5$ (exact, $n \ge 3$) |
+| Sort-down comparisons | ≈ 2n lg n − 5n | ≈ 1.68 n lg n (at 2^17) | ≈ 1.71 n lg n (at 2^17) | $`2n - 5`$ (exact, $`n \ge 3`$) |
 | Build swaps | Floyd ≈ 0.74n, Williams ≈ 1.28n | Floyd ≈ n, Williams F(n) | 0 | 0 |
 
 
@@ -1138,7 +1138,7 @@ Sort-down comparisons / (n lg n) are expected to rise slowly towards 2, because 
  |Floyd|Ascending|33.554.384|
  |Floyd|Descending|16.777.215|
  |Floyd|All equal|16.777.215|
- |Floyd|Few distinct|28.538.887|
+ |Floyd|Few distinct|28.540.887|
  |Floyd|Nearly sorted|33.474.788|
  |Williams|Random|38.279.538|
  |Williams|Ascending|369.098.778|
@@ -1148,6 +1148,7 @@ Sort-down comparisons / (n lg n) are expected to rise slowly towards 2, because 
  |Williams|Nearly sorted|130.133.673|
 
 The sort-down fit for Floyd/random was 1.9999 n lg n − 4.97 n. All three auxiliary-space counters were zero on every heapsort row: `buffer_moves=0`, `alloc_count=0`, `peak_aux_bytes=0`.
+ A least-squares fit of the Floyd/random sort-down comparison counts to the model \(a n\log_2 n + bn\), using all measured sizes and  repetitions, gives approximately \(1.987n\log_2 n - 4.64n\). This is consistent with the predicted \(2n\log_2 n-\Theta(n)\) behaviour.
 
  ### Figures
 
@@ -1170,11 +1171,11 @@ The sort-down fit for Floyd/random was 1.9999 n lg n − 4.97 n. All three auxil
 
 Overall, the experimental results agree closely with the theoretical predictions. The measured comparison counts follow the expected asymptotic behaviour, while the running-time measurements reveal additional effects that are not captured by the comparison model.
 
-**Heap construction (Q1 and Q2).** Floyd's bottom-up construction exhibits linear growth across all tested input families. On random input, it performs approximately $1.88n$ comparisons, while Williams' insertion-based construction performs approximately $2.28n$. These measurements agree with the predicted average-case constants. On ascending input, Williams' construction performs $(F(n))$ comparisons, confirming its $(\Theta(n\log n))$ worst-case behaviour. On descending and all-equal inputs, both variants perform exactly $(n-1)$ comparisons and no swaps, as predicted.
+**Heap construction (Q1 and Q2).** Floyd's bottom-up construction exhibits linear growth across all tested input families. On random input, it performs approximately $`1.88n`$ comparisons, while Williams' insertion-based construction performs approximately $`2.28n`$. These measurements agree with the predicted average-case constants. On ascending input, Williams' construction performs $`(F(n))`$ comparisons, confirming its $`(\Theta(n\log n))`$ worst-case behaviour. On descending and all-equal inputs, both variants perform exactly $`(n-1)`$ comparisons and no swaps, as predicted.
 
-**Sorting phase (Q3 and Q4).** The sort-down phase exhibits $(\Theta(n\log n))$ behaviour for distinct keys, regardless of the initial input order. For random input, the measured comparison count agrees with the predicted $(2n \lg n-\Theta(n))$ behaviour. All-equal input performs exactly $(2n-5)$ comparisons for $(n\geq3)$ in the the sort-down phase, giving $(3n-6)$ comparisons for the complete algorithm. This confirms the predicted linear best case when all keys are equal.
+**Sorting phase (Q3 and Q4).** The sort-down phase exhibits $`(\Theta(n\log n))`$ behaviour for distinct keys, regardless of the initial input order. For random input, the measured comparison count agrees with the predicted $`(2n \lg n-\Theta(n))`$ behaviour. All-equal input performs exactly $`(2n-5)`$ comparisons for $`(n\geq3)`$ in the the sort-down phase, giving $`(3n-6)`$ comparisons for the complete algorithm. This confirms the predicted linear best case when all keys are equal.
 
-**Running time and hardware effects (Q5).** The timing measurements show that comparison counts alone do not fully explain performance. On random input, time per comparison stays at about 15–18 ns from n = 2^11 to n = 2^18, then rises to about 22.6 ns at n = 2^20 and about 30 ns from n = 2^22, while comparisons per n lg n stay almost constant. This is consistent with the array outgrowing the last-level cache. On the other inputs the time per comparison stays at about 13–19 ns at all sizes; all-equal input is higher (about 21–33 ns) because it makes so few comparisons that fixed per-element costs dominate. At n = 2^16 random input costs 17.0 ns per comparison against 14.5 ns for descending input, which is consistent with branch-prediction effects, although hardware performance counters would be needed to confirm the cause.
+**Running time and hardware effects (Q5).** The timing measurements show that comparison counts alone do not fully explain performance. For Floyd's implementation on random input, the mean time per comparison is approximately 17.42 ns at $`n=2^{11}`$, 18.14 ns at $`n=2^{18}`$, and 29.53 ns at $`n=2^{24}`$. The increase at the largest size is consistent with the predicted effects of cache capacity, as larger arrays can require more expensive memory accesses. At $`n=2^{16}`$, random input takes approximately 17.40 ns per comparison, compared with 14.47 ns for descending input. This difference is consistent with the predicted effect of branch prediction, although hardware performance counters would be needed to confirm the cause directly.
 
 ### Limitations of the evaluation
 
