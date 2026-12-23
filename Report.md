@@ -1031,8 +1031,7 @@ These are predictions, not measured cache behaviour.
 for $n$ from $2^{10}$ to $2^{24}$, compared with `std::sort` (GCC's
 introsort) on the same inputs. This is elapsed time divided by the number of comparisons, not the isolated cost of one comparison: it also includes swaps, memory accesses, loop overhead and the counters.
 
-Measured: on random input the time per comparison stays at about 2.3 ns from n = 2^11 up to about n = 2^18, while the array (4n bytes) still fits in the per-core L2 cache (1.25 MiB, about 2^18.3 ints). After that it rises: 2.6 ns at n = 2^20, 3.0 ns at the L3 size (12 MiB, about 2^21.6 ints) and 4.3 ns at n = 2^24, although the number of comparisons per n lg n hardly changes. No step is visible at the L1 size (48 KiB, about 2^13.6 ints). On the structured inputs the time per comparison does not rise at all; our reading is that their access pattern is regular enough for the hardware to hide the memory latency.
-
+Measured: on random input the time per comparison stays at about 15–18 ns from n = 2^11 to n = 2^18, then rises to about 22.6 ns at n = 2^20 and about 30 ns from n = 2^22 to 2^24, although the number of comparisons per n lg n hardly changes. On the test machine (Intel Core i3-10110U, L3 cache 4 MiB) the array outgrows the L3 cache at about n = 2^20, which is where the rise begins. On ascending, descending, few-distinct and nearly sorted input the time per comparison stays at about 13–19 ns at every size; our reading is that their access pattern is regular enough for the hardware to hide the memory latency. The smallest size, n = 2^10, is an outlier (about 73 ns), probably because such short runs are dominated by fixed overheads.
 
 ### Branch prediction
 
@@ -1043,7 +1042,7 @@ all-equal input the branches are predictable.
 *Prediction:* the same number of comparisons takes longer on random input
 than on structured input.
 
-Measured: at n = 2^16, where the array still fits in the L2 cache, random input costs 2.32 ns per comparison against 1.41 ns for descending input (1.6 times more), although both make about the same number of comparisons. Since the cache is not the limit at this size, the difference is consistent with branch mispredictions; confirming this would need hardware performance counters (for example perf), which we did not use.
+Measured: at n = 2^16, random input costs 17.0 ns per comparison against 14.5 ns for descending input (about 1.2 times more), although both make a similar number of comparisons. This is consistent with branch mispredictions, but without hardware performance counters we cannot confirm the cause.
 
 ### Recursion
 
@@ -1093,7 +1092,7 @@ All inputs are arrays of `int`. Random inputs use `std::mt19937_64` with a recor
 |---|---|---|
 | `random` | `0 … n−1`, shuffled with `std::shuffle` | average case, distinct keys (Q2, Q3, Q5) |
 | `ascending` | `A[k] = k` | worst case of Williams' build, exactly F(n) comparisons; near-worst for Floyd (Q1) |
-| `descending` | `A[k] = n − k` | already a max-heap: best-case build (n − 1 comparisons, 0 swaps), but the sort-down still costs ≈ 2n lg n (Q3) |
+| `descending` | `A[k] = n − k` | already a max-heap: best-case build (n − 1 comparisons, 0 swaps), but the sort-down still costs ≈1.7 n lg n. (Q3) |
 | `all_equal` | `A[k] = 42` | Θ(n) best case caused by `≥` in SIFT-DOWN (Q4) |
 | `few_distinct` | uniform in `{0, 1, 2, 3}` | many duplicates: between random and all-equal |
 |nearly_sorted|A[k] = k, then two random elements are swapped |check differences compared to the worst/near-worst case scenario|
@@ -1135,7 +1134,7 @@ Sort-down comparisons / (n lg n) are expected to rise slowly towards 2, because 
  |Floyd|Ascending|33.554.384|
  |Floyd|Descending|16.777.215|
  |Floyd|All equal|16.777.215|
- |Floyd|Few distinct|28.538.044|
+ |Floyd|Few distinct|28.538.887|
  |Floyd|Nearly sorted|33.474.788|
  |Williams|Random|38.279.538|
  |Williams|Ascending|369.098.778|
@@ -1171,10 +1170,10 @@ Overall, the experimental results agree closely with the theoretical predictions
 
 **Sorting phase (Q3 and Q4).** The sort-down phase exhibits $(\Theta(n\log n))$ behaviour for distinct keys, regardless of the initial input order. For random input, the measured comparison count agrees with the predicted $(2n \lg n-\Theta(n))$ behaviour. All-equal input performs exactly $(2n-5)$ comparisons for $(n\geq3)$ in the the sort-down phase, giving $(3n-6)$ comparisons for the complete algorithm. This confirms the predicted linear best case when all keys are equal.
 
-**Running time and hardware effects (Q5).** The timing measurements show that comparison counts alone do not fully explain performance. On random input, time per comparison remains approximately 2.3 ns between $(n=2^{11})$ and $(n=2^{18})$, before increasing to approximately 4.3 ns at $(n=2^{24})$. This is consistent with the predicted effects of cache capacity: larger arrays require increasingly expensive memory accesses. At $(n=2^{16})$, random input takes approximately 2.32 ns per comparison, compared with 1.41 ns for descending input. This is consistent with the predicted effect of branch prediction, although hardware performance counters would be needed to confirm the cause directly.
-
+**Running time and hardware effects (Q5).** The timing measurements show that comparison counts alone do not fully explain performance. On random input, time per comparison stays at about 15–18 ns from n = 2^11 to n = 2^18, then rises to about 22.6 ns at n = 2^20 and about 30 ns from n = 2^22, while comparisons per n lg n stay almost constant. This is consistent with the array outgrowing the last-level cache. On the other inputs the time per comparison stays at about 13–19 ns at all sizes; all-equal input is higher (about 21–33 ns) because it makes so few comparisons that fixed per-element costs dominate. At n = 2^16 random input costs 17.0 ns per comparison against 14.5 ns for descending input, which is consistent with branch-prediction effects, although hardware performance counters would be needed to confirm the cause.
 
 ### Limitations of the evaluation
+
 Although the experiments cover a range of input distributions and sizes, several limitations should be considered when interpreting the results.
 
 First, the evaluation was conducted on a single hardware configuration: an x86-64 Linux system with 8 GiB of RAM, using GCC 16.2.1. The comparison counts are algorithmic properties of the tested implementations, but their translation into elapsed time is hardware-dependent.
