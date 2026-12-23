@@ -1,32 +1,29 @@
 ## ADS27 - Group 15 - Sort - Heapsort
 
-#### Compilation command
-`g++ -std=c++17 -Wall -Wextra -pedantic srcheapsort.cpp srcSortBuffer.cpp test.cpp -o test_heapsort`
-
-#### Testing command
+#### Compilation commands
+Testing:
+ `g++ -Wall -Wextra -Werror -g -O2 -fsanitize=address,undefined SortBuffer.hpp heapsort.hpp srcheapsort.cpp srcSortBuffer.cpp testing.cpp -o test_heapsort`
 `./test_heapsort`
+Benching:
+`g++ -Wall -Wextra -Werror -g -O2 SortBuffer.hpp heapsort.hpp srcheapsort.cpp srcSortBuffer.cpp bench.cpp -o bench_heapsort`
+`./bench_heapsort`
 
-The tests cover, for both William's and Floyd's implementations:
-- Empty arrays.
-- Arrays containing one element.
-- Already sorted arrays.
-- Reverse-sorted arrays.
-- Duplicate values.
-- Negative numbers.
-- Checking whether an array satisfies the max-heap property.
 
-Test case	Expected result
-Empty array	No crash; remains empty
-Single-element array	Element unchanged
-Already sorted array	Remains sorted
-Reverse-sorted array	Sorted in ascending order
-Duplicate elements	Duplicates preserved
-Negative values	Correct ascending order
-Random input	Correct ascending order
-Floyd heapsort	Correct output
-Williams heapsort	Correct output
+The tested input families are:
+
+- **Random inputs:** arrays generated using `std::rand()`, with two fixed seeds (12345 and 67890) to make the tests reproducible.
+- **Uniform inputs:** arrays in which every element has the same value. These test the behaviour when all keys are equal.
+- **Ascending inputs:** non-decreasing arrays, used to examine the behaviour of the insertion-based build.
+- **Descending inputs:** non-increasing arrays, which already satisfy the max-heap property.
+- **Inputs with duplicates:** arrays whose values are drawn from a small range, increasing the frequency of equal keys.
+- **Extreme values:** arrays containing `INT_MIN`, `INT_MAX`, and intermediate integer values, testing comparisons across the available integer range.
+
+The tested sizes are $n = 0, 1, 2, 3, 7, 8, 9, 15, 16, 17, 100, 1000, 10000$. In particular, sizes immediately below, at, and above powers of two are included because they produce different heap shapes and exercise changes in tree height.
+
+Additional exhaustive tests enumerate every permutation of the integers $0,\ldots,n-1$, for each $1 \leq n \leq 8$. Both implementations are tested against every permutation, providing coverage of all possible relative key orderings for these small input sizes.
+
 
 #### Effort division
--
+- Irene Ruella: testing.cpp; history, testing and results sections in report.md
 -
 -
