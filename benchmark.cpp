@@ -1,3 +1,10 @@
+#include <iostream>
+#include "SortBuffer.hpp"
+#include "heapsort.hpp"
+
+int main() {
+
+
 SortBuffer floyd(10000);
 SortBuffer williams(10000);
 
@@ -12,3 +19,4 @@ floyd_metrics.print();
 
 std::cout << "\nWilliams:\n";
 williams_metrics.print();
+}
