@@ -656,19 +656,24 @@ These theoretical values provide checks on the measured operation counts and all
 
 ### Automated tests
 
-The program is compiled with:
- `g++ -Wall -Wextra -Werror -g -O2 -fsanitize=address,undefined SortBuffer.hpp heapsort.hpp srcheapsort.cpp srcSortBuffer.cpp testing.cpp -o test_heapsort`
+On Linux / WSL the tests are compiled with AddressSanitizer and UndefinedBehaviorSanitizer:
+```
+g++ -std=c++20 -Wall -Wextra -Werror -g -O2 -fsanitize=address,undefined srcheapsort.cpp srcSortBuffer.cpp testing.cpp -o test_heapsort
+./test_heapsort
+```
 
-From that, the automated tests can be run with:
-`./test_heapsort`
+`-fsanitize=address` stops the program with an error report on any out-of-bounds access, use-after-free or double free, and on Linux also reports memory leaks at exit; `-fsanitize=undefined` reports undefined behaviour such as signed overflow; `-g` makes the reports point to source lines. A clean run therefore prints only the test results, ending with `Passed checks: 160` and `Failed checks: 0`, with no sanitizer report.
 
 **Windows (MinGW, PowerShell)**: MinGW does not support `-fsanitize`, so the tests are built without it:
 ```
 g++ -std=c++20 -Wall -Wextra -Werror -g -O2 srcheapsort.cpp srcSortBuffer.cpp testing.cpp -o test_heapsort.exe
 .\test_heapsort.exe
+```
 
-g++ -std=c++20 -Wall -Wextra -Werror -O2 srcheapsort.cpp srcSortBuffer.cpp bench.cpp -o bench_heapsort.exe
-.\bench_heapsort.exe > results\bench.csv
+The benchmark is compiled and run with:
+```
+g++ -std=c++20 -Wall -Wextra -Werror -O2 srcheapsort.cpp srcSortBuffer.cpp benchmark.cpp -o bench_heapsort
+./bench_heapsort
 ```
 
 ### Results
