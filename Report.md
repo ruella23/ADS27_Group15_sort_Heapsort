@@ -1071,8 +1071,7 @@ call, so all reported times include the counter overhead.
 
 ### Build vs sort-down share
 
-From the counts we expect Floyd's build (about $1.88n$ comparisons on random input) to be a small part of the total: about 5% of the comparisons at $n = 2^{20}$, where the sort-down makes about $35n$. Williams' build on ascending input costs $F(n) \approx (\lg n - 2)\,n$, about $18n$ at $n = 2^{20}$, so there it is roughly a third of the total.
-
+From the counts we expect Floyd's build (about $`1.88n`$ comparisons on random input) to be a small part of the total: about 5% of the comparisons at $`n = 2^{20}`$, where the sort-down makes about $`35n`$. Williams' build on ascending input costs $`F(n) \approx (\lg n - 2)\,n`$, about $`18n`$ at $`n = 2^{20}`$, so there it is roughly a third of the total.
 Measured: at $n = 2^{24}$ Floyd's build takes 3.2% of the total time on random input, close to the 5% predicted from the counts. Williams' build on ascending input takes 40% of the total time; from the comparisons alone we expected about a third, but this build also makes $F(n)$ swaps, so in time it weighs more.
 
 ## Experimental evaluation
