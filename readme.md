@@ -39,5 +39,5 @@ Additional exhaustive tests enumerate every permutation of the integers $0,\ldot
 
 - Irene Ruella : testing.cpp; history, testing and results sections in report.md
 - Romina Pedram Rad: heapsort code , theoretical analysis .
-- Sarina Pedram Rad: History; Reconstruction and ambiguities.
+- Sarina Pedram Rad: History, Reconstruction and ambiguities.
 
