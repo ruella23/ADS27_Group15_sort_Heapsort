@@ -3,7 +3,7 @@
 
 ### 1. Primary sources
 
-Heapsort was published as J. W. J. Williams, *Algorithm 232: HEAPSORT*, Communications of the ACM 7(6):347–348, June 1964 (received 1 October 1963, revised 15 February 1964). Six months later R. W. Floyd published *Algorithm 245: TREESORT 3*, Communications of the ACM 7(12):701, December 1964, which he describes as suggested by HEAPSORT. Both are short entries in the CACM *Algorithms* section: ALGOL 60 procedures with comments, not prose articles. We worked from ⟨FILL: the ACM Digital Library scans, or name the transcription⟩, and all quotations come from these two texts. Later sources (Knuth, London 1970, Redish 1971) are used only for context and later developments.
+Heapsort was published as J. W. J. Williams, *Algorithm 232: HEAPSORT*, Communications of the ACM 7(6):347–348, June 1964 (received 1 October 1963, revised 15 February 1964). Six months later R. W. Floyd published *Algorithm 245: TREESORT 3*, Communications of the ACM 7(12):701, December 1964, which he describes as suggested by HEAPSORT. Both are short entries in the CACM *Algorithms* section: ALGOL 60 procedures with comments, not prose articles. We worked from ⟨the ACM Digital Library scans of both papers ⟩, and all quotations come from these two texts. Later sources (Knuth, London 1970, Redish 1971) are used only for context and later developments.
 
 ### 2. The problem: priority queues in small memories
 
@@ -662,10 +662,18 @@ The program is compiled with:
 From that, the automated tests can be run with:
 `./test_heapsort`
 
+**Windows (MinGW, PowerShell)**: MinGW does not support `-fsanitize`, so the tests are built without it:
+```
+g++ -std=c++20 -Wall -Wextra -Werror -g -O2 srcheapsort.cpp srcSortBuffer.cpp testing.cpp -o test_heapsort.exe
+.\test_heapsort.exe
+
+g++ -std=c++20 -Wall -Wextra -Werror -O2 srcheapsort.cpp srcSortBuffer.cpp bench.cpp -o bench_heapsort.exe
+.\bench_heapsort.exe > results\bench.csv
+```
 
 ### Results
 
-The automated tests executed with `./test_heapsort` verify 144 cases, all of which pass. The output of the program is structured, for every of them, so to print the variant of the sort being used, the case being tested, whether it is testing the max heap construction or the sorting, and whether the test has been passed or failed.
+The automated tests executed with `./test_heapsort` verify 160 cases, all of which pass. The output of the program is structured, for every of them, so to print the variant of the sort being used, the case being tested, whether it is testing the max heap construction or the sorting, and whether the test has been passed or failed.
 
 Grouped by type of input, the results are as follows:
 
@@ -1136,7 +1144,7 @@ Sort-down comparisons / (n lg n) are expected to rise slowly towards 2, because 
  |Williams|Few distinct|29.044.802|
  |Williams|Nearly sorted|130.133.673|
 
-The sort-down fit for Floyd/random was 1.999 n lg n − 4.92n. All three auxiliary-space counters were zero on every heapsort row: `buffer_moves=0`, `alloc_count=0`, `peak_aux_bytes=0`.
+The sort-down fit for Floyd/random was 1.999 n lg n − 4.97n. All three auxiliary-space counters were zero on every heapsort row: `buffer_moves=0`, `alloc_count=0`, `peak_aux_bytes=0`.
 
  ### Figures
 
