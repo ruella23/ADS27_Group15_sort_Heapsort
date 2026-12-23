@@ -1073,7 +1073,7 @@ call, so all reported times include the counter overhead.
 
 From the counts we expect Floyd's build (about $1.88n$ comparisons on random input) to be a small part of the total: about 5% of the comparisons at $n = 2^{20}$, where the sort-down makes about $35n$. Williams' build on ascending input costs $F(n) \approx (\lg n - 2)\,n$, about $18n$ at $n = 2^{20}$, so there it is roughly a third of the total.
 
-Measured: at $n = 2^{24}$ Floyd's build takes 3.6% of the total time on random input, close to the 5% predicted from the counts. Williams' build on ascending input takes 42% of the total time; from the comparisons alone we expected about a third, but this build also makes $F(n)$ swaps, so in time it weighs more.
+Measured: at $n = 2^{24}$ Floyd's build takes 3.2% of the total time on random input, close to the 5% predicted from the counts. Williams' build on ascending input takes 40% of the total time; from the comparisons alone we expected about a third, but this build also makes $F(n)$ swaps, so in time it weighs more.
 
 ## Experimental evaluation
 
@@ -1100,7 +1100,7 @@ All inputs are arrays of `int`. Random inputs use `std::mt19937_64` with a recor
 | `descending` | `A[k] = n − k` | already a max-heap: best-case build (n − 1 comparisons, 0 swaps), but the sort-down still costs ≈1.7 n lg n. (Q3) |
 | `all_equal` | `A[k] = 42` | Θ(n) best case caused by `≥` in SIFT-DOWN (Q4) |
 | `few_distinct` | uniform in `{0, 1, 2, 3}` | many duplicates: between random and all-equal |
-|nearly_sorted|A[k] = k, then two random elements are swapped |check differences compared to the worst/near-worst case scenario|
+|nearly_sorted|A[k] = k, then n/100 random pairs of positions are swapped |check differences compared to the worst/near-worst case scenario|
 
  ### Methodology
 
@@ -1148,7 +1148,7 @@ Sort-down comparisons / (n lg n) are expected to rise slowly towards 2, because 
  |Williams|Few distinct|29.044.802|
  |Williams|Nearly sorted|130.133.673|
 
-The sort-down fit for Floyd/random was 1.999 n lg n − 4.97n. All three auxiliary-space counters were zero on every heapsort row: `buffer_moves=0`, `alloc_count=0`, `peak_aux_bytes=0`.
+The sort-down fit for Floyd/random was 1.9999 n lg n − 4.97 n. All three auxiliary-space counters were zero on every heapsort row: `buffer_moves=0`, `alloc_count=0`, `peak_aux_bytes=0`.
 
  ### Figures
 
