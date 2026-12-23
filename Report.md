@@ -1,8 +1,36 @@
 ## History
 
-[Part 1 - to be added]
 
+### 1. Primary sources
+
+Heapsort was published as J. W. J. Williams, *Algorithm 232: HEAPSORT*, Communications of the ACM 7(6):347–348, June 1964 (received 1 October 1963, revised 15 February 1964). Six months later R. W. Floyd published *Algorithm 245: TREESORT 3*, Communications of the ACM 7(12):701, December 1964, which he describes as suggested by HEAPSORT. Both are short entries in the CACM *Algorithms* section: ALGOL 60 procedures with comments, not prose articles. We worked from ⟨FILL: the ACM Digital Library scans, or name the transcription⟩, and all quotations come from these two texts. Later sources (Knuth, London 1970, Redish 1971) are used only for context and later developments.
+
+### 2. The problem: priority queues in small memories
+
+Williams presents heapsort not mainly as a sorting algorithm but as four priority-queue procedures (SWOPHEAP, INHEAP, OUTHEAP, SETHEAP). His comments name three uses: sorting by replacement selection, sorting an array, and keeping track of a running minimum. Replacement selection was the standard way to produce long sorted runs for merge sorting on magnetic tape. A priority queue of M records repeatedly outputs the smallest and reads the next record, which gives runs of about 2M records on random input (Knuth, TAOCP Vol. 3, §5.4.1). The hard limit was memory: the contemporary Elliott 803, built by Williams' employer, had 4096 or 8192 words of core store. This explains why Williams stresses storage: no pointers, the items densely packed in A[1..n], and the tree implicit in the index arithmetic (the parent of j is j ÷ 2).
+
+### 3. Earlier approaches
+
+Williams names his predecessors himself. SWOPHEAP is "essentially the same as the tournament sort" of Iverson's *A Programming Language* (1962), and INHEAP resembles Floyd's TREESORT (Algorithm 113, CACM 5(8):434, 1962), as revised in Kaupe's Algorithms 143 and 144. A tournament tree keeps the elements in the leaves and copies of the winners in the internal nodes, so it needs about 2n − 1 cells. Williams lets every node hold one element, so n cells suffice, and he calls HEAPSORT "a marriage of these two methods".
+
+### 4. Authors and publication context
+
+John William Joseph (Bill) Williams worked for Elliott Brothers (London) Ltd. at Borehamwood, one of the main British computer manufacturers of the 1950s and 1960s. Robert W. Floyd later received the Turing Award (1978). In the 1960s CACM published algorithms in ALGOL 60 as a machine-independent notation, and readers "certified" them by running them: Abrams (1965) certified TREESORT 3 on a Burroughs B5500, and London (1970) presented a formal proof of TREESORT 3 as "a new kind of certification".
+
+### 5. Terminology and curiosities
+
+- The word heap, as the name of this structure, comes from Williams' paper. It is unrelated to the later meaning of "heap" as dynamically allocated memory.
+- Floyd's procedure siftup actually moves the saved element *down*; the modern name is sift-down (F1).
+- The name SWOPHEAP uses the British spelling "swop".
+- Williams relies on ALGOL call-by-name: INHEAP increments its caller's counter, so SETHEAP's loop has no visible increment (W7). A sentinel cell A[n+1] saves a bounds test (W12).
+- Williams' heap is a min-heap, so his procedures leave an array in descending order (W14).
+
+### 6. Floyd's revision and the first correctness debate
+
+Within six months, Floyd's TREESORT 3 kept Williams' array layout but replaced repeated insertion by sifting every internal node from the bottom up, and sorted entirely in place. Floyd calls it "shorter and probably faster, requiring fewer comparisons and only one division". This bottom-up build is the one textbooks still teach (CLRS, §6.3). In 1970 London proved TREESORT 3 correct. Redish (1971) objected that this proved the algorithm, not the code, because a test A ≥ B compiled as A − B ≥ 0 can fail through overflow. This is an early example of the gap between an algorithm and its implementation that this project also studies.
 In December 1964, Robert W. Floyd published "Algorithm 245: Treesort", which refined Williams' heapsort. Most important is Floyd's bottom-up approach to the construction of the heap: rather than inserting elements individually, as in Williams's original method, Floyd's method starts with the elements already arranged in an array and progressively restores the heap property, working upwards from the internal nodes. This construction takes linear time, $O(n)$, rather than the $(O(n\log n))$ required by successive insertions. Floyd also presented an in-place sorting procedure, eliminating the need for additional storage proportional to the input size. The heapsort used today is still based on Floyd's improvements.
+
+## Legacy
 
 During the following decades, further work was published analysing different variations of the sift-down operation and seeking to reduce the number of comparisons and exchanges. Research by Robert Sedgewick and Russell Schaffer, published in 1993, provided a detailed analysis of heapsort's best-case and average-case behaviour, illustrating that its performance was more nuanced than its worst-case complexity alone suggested. Other variants, including bottom-up heapsort, explored ways of improving practical performance further.
 
@@ -1166,3 +1194,6 @@ These limitations do not invalidate the main findings. The operation-count measu
 - B. Bollobás and I. Simon. Repeated random insertion into a priority queue. *Journal of Algorithms* 6(4):466–477, 1985.
 - R. Hayward and C. McDiarmid. Average case analysis of heap building by repeated insertion. *Journal of Algorithms* 12(1):126–153, 1991.
 - R. Schaffer and R. Sedgewick. The analysis of heapsort. *Journal of Algorithms* 15(1):76–100, 1993.
+- - T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein. *Introduction to Algorithms*, 4th ed. MIT Press, 2022.
+- I. Wegener. BOTTOM-UP-HEAPSORT, a new variant of HEAPSORT beating, on an average, QUICKSORT (if n is not very small). *Theoretical Computer Science* 118(1):81–98, 1993.
+- B. Bollobás, T. I. Fenner and A. M. Frieze. On the best case of heapsort. *Journal of Algorithms* 20(2):205–217, 1996.
